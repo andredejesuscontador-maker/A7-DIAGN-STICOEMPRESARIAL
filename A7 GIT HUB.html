@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Diagnóstico Empresarial — A7 Gestão e Consultoria</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS
+   ═══════════════════════════════════════════ */
+:root {
+  --bg:        #0A0A0B;
+  --bg2:       #111113;
+  --bg3:       #18181C;
+  --bg4:       #222228;
+  --gold:      #C9A84C;
+  --gold2:     #E8C96A;
+  --gold3:     #A07830;
+  --gold-d:    rgba(201,168,76,0.1);
+  --gold-g:    rgba(201,168,76,0.22);
+  --bord:      rgba(201,168,76,0.16);
+  --bord-s:    rgba(255,255,255,0.06);
+  --bord-s2:   rgba(255,255,255,0.03);
+  --white:     #F4F1EB;
+  --muted:     rgba(244,241,235,0.5);
+  --muted2:    rgba(244,241,235,0.25);
+  --success:   #4DC98A;
+  --s-bg:      rgba(77,201,138,0.1);
+  --danger:    #E05555;
+  --d-bg:      rgba(224,85,85,0.1);
+  --warn:      #D4924A;
+  --w-bg:      rgba(212,146,74,0.1);
+}
+
+/* ═══════════════════════════════════════════
+   BASE
+   ═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; -webkit-font-smoothing: antialiased; height: 100%; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+/* Grain sutil */
+body::after {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity: 0.5;
+}
+
+/* ═══════════════════════════════════════════
+   SCREENS — sistema de camadas
+   ═══════════════════════════════════════════ */
+.screen { display: none; position: relative; z-index: 1; }
+.screen.active { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ═══════════════════════════════════════════
+   LOGO SVG A7
+   ═══════════════════════════════════════════ */
+.logo-a7 {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.logo-a7 svg { display: block; }
+.logo-a7-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 9px; font-weight: 700;
+  letter-spacing: 4px; text-transform: uppercase;
+  color: var(--muted);
+  text-align: center; line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════
+   COVER
+   ═══════════════════════════════════════════ */
+#screen-cover {
+  align-items: center; justify-content: center;
+  padding: 40px 24px; text-align: center;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201,168,76,0.1) 0%, transparent 70%),
+    var(--bg);
+}
+
+.cover-inner { max-width: 560px; width: 100%; }
+
+.cover-logo-wrap {
+  display: flex; justify-content: center; margin-bottom: 40px;
+  animation: logoFloat 4s ease-in-out infinite;
+}
+
+@keyframes logoFloat {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+.cover-eyebrow {
+  font-size: 10px; font-weight: 600; letter-spacing: 5px;
+  text-transform: uppercase; color: var(--gold);
+  margin-bottom: 20px; display: block;
+}
+
+.cover-headline {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(38px, 7vw, 64px);
+  font-weight: 800; line-height: 1.05;
+  color: var(--white); margin-bottom: 10px;
+  letter-spacing: -1px;
+}
+
+.cover-headline span {
+  background: linear-gradient(135deg, var(--gold2) 0%, var(--gold) 50%, var(--gold3) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.cover-sub {
+  font-size: 16px; color: var(--muted);
+  line-height: 1.7; font-weight: 300;
+  max-width: 460px; margin: 0 auto 44px;
+}
+
+.cover-pills {
+  display: flex; gap: 10px; justify-content: center;
+  flex-wrap: wrap; margin-bottom: 44px;
+}
+
+.cover-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border-radius: 40px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--bord-s);
+  font-size: 12px; color: var(--muted);
+}
+
+.cover-pill::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  flex-shrink: 0;
+}
+
+.btn-start {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 50%, var(--gold) 100%);
+  background-size: 200%;
+  color: #0A0A0B; border: none;
+  padding: 18px 48px; border-radius: 4px;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px; font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer; transition: all 0.4s ease;
+  box-shadow: 0 8px 40px rgba(201,168,76,0.3);
+  position: relative; overflow: hidden;
+}
+
+.btn-start::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.6s ease;
+}
+
+.btn-start:hover::after { transform: translateX(100%); }
+.btn-start:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 50px rgba(201,168,76,0.4);
+}
+
+.cover-disclaimer {
+  margin-top: 20px; font-size: 12px; color: var(--muted2);
+}
+
+/* ═══════════════════════════════════════════
+   FORM — SISTEMA DE SLIDES
+   ═══════════════════════════════════════════ */
+#screen-form {
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* Header sticky */
+.form-topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(10,10,11,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--bord-s2);
+  padding: 0 24px;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.topbar-brand {
+  display: flex; align-items: center; gap: 10px;
+}
+.topbar-logo { width: 28px; height: 28px; }
+.topbar-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 12px; font-weight: 700;
+  color: var(--gold); letter-spacing: 1px;
+}
+
+.topbar-right {
+  display: flex; align-items: center; gap: 16px;
+}
+.topbar-step {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--muted); letter-spacing: 1px;
+}
+
+/* Progress bar */
+.progress-rail {
+  position: fixed; top: 60px; left: 0; right: 0; z-index: 99;
+  height: 2px; background: rgba(255,255,255,0.04);
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold3), var(--gold), var(--gold2));
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 0 12px rgba(201,168,76,0.5);
+}
+
+/* Slides wrapper */
+.slides-wrapper {
+  padding-top: 62px;
+  min-height: 100vh;
+  display: flex; align-items: flex-start;
+  position: relative;
+}
+
+.slide {
+  display: none;
+  width: 100%;
+  min-height: calc(100vh - 62px);
+  padding: 48px 24px 40px;
+  max-width: 680px;
+  margin: 0 auto;
+  animation: slideIn 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+
+.slide.active { display: block; }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(32px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideBack {
+  from { opacity: 0; transform: translateX(-32px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.slide.back-anim { animation: slideBack 0.35s cubic-bezier(0.4,0,0.2,1); }
+
+/* Bloco header */
+.bloco-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 4px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 16px;
+}
+.bloco-tag-line {
+  width: 24px; height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+.bloco-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(28px, 5vw, 40px);
+  font-weight: 800; line-height: 1.1;
+  color: var(--white); margin-bottom: 10px;
+  letter-spacing: -0.5px;
+}
+
+.bloco-title em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--gold2), var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.bloco-desc {
+  font-size: 14px; color: var(--muted);
+  line-height: 1.7; margin-bottom: 40px;
+  font-weight: 300; max-width: 520px;
+}
+
+/* Divider decorativo */
+.bloco-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 36px;
+}
+.bloco-divider::before, .bloco-divider::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--bord-s), transparent);
+}
+.bloco-divider-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--gold); opacity: 0.5;
+}
+
+/* ── Grupo de perguntas ── */
+.q-group { margin-bottom: 32px; }
+
+.q-label {
+  font-size: 14px; font-weight: 500;
+  color: var(--white); margin-bottom: 14px;
+  line-height: 1.6;
+}
+
+.q-hint {
+  font-size: 12px; color: var(--muted2);
+  margin-top: -10px; margin-bottom: 14px;
+  font-style: italic;
+}
+
+/* Input text */
+.q-input {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  padding: 14px 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px; color: var(--white);
+  outline: none; transition: all 0.25s;
+}
+
+.q-input:focus {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.06);
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.08);
+}
+
+.q-input::placeholder { color: var(--muted2); }
+
+.q-select {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  padding: 14px 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px; color: var(--white);
+  outline: none; transition: all 0.25s;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%23C9A84C' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  cursor: pointer;
+}
+
+.q-select:focus { border-color: var(--gold); }
+.q-select option { background: #18181C; }
+
+.q-textarea {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  padding: 14px 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; color: var(--white);
+  outline: none; resize: vertical;
+  min-height: 100px; line-height: 1.6;
+  transition: all 0.25s;
+}
+
+.q-textarea:focus {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.06);
+}
+
+.q-textarea::placeholder { color: var(--muted2); }
+
+/* Opções radio/check */
+.opts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.opt-card { position: relative; }
+
+.opt-card input[type="radio"],
+.opt-card input[type="checkbox"] {
+  position: absolute; opacity: 0; width: 0; height: 0;
+}
+
+.opt-card label {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 6px;
+  cursor: pointer; transition: all 0.2s;
+  font-size: 13.5px; color: rgba(244,241,235,0.7);
+  line-height: 1.4; user-select: none;
+}
+
+.opt-card label:hover {
+  border-color: rgba(201,168,76,0.35);
+  background: rgba(201,168,76,0.05);
+  color: var(--white);
+}
+
+.opt-card input:checked + label {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.1);
+  color: var(--white);
+}
+
+.opt-dot {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.2);
+  flex-shrink: 0; transition: all 0.2s; position: relative;
+}
+
+.opt-card input:checked + label .opt-dot {
+  border-color: var(--gold); background: var(--gold);
+}
+
+.opt-card input:checked + label .opt-dot::after {
+  content: ''; position: absolute; inset: 3px;
+  background: var(--bg); border-radius: 50%;
+}
+
+.opt-check {
+  width: 18px; height: 18px; border-radius: 4px;
+  border: 2px solid rgba(255,255,255,0.2);
+  flex-shrink: 0; transition: all 0.2s; position: relative;
+}
+
+.opt-card input[type="checkbox"]:checked + label .opt-check {
+  border-color: var(--gold); background: var(--gold);
+}
+
+.opt-card input[type="checkbox"]:checked + label .opt-check::after {
+  content: '✓'; position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--bg); font-size: 10px; font-weight: 900;
+}
+
+/* Overlay MEI */
+.mei-overlay {
+  padding: 14px 18px;
+  background: rgba(201,168,76,0.07);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 6px;
+  font-size: 13px; color: var(--gold);
+  font-weight: 500; margin-bottom: 8px;
+  display: none;
+}
+
+/* Scale */
+.scale-group {
+  display: flex; gap: 8px; align-items: center;
+}
+
+.scale-lbl {
+  font-size: 11px; color: var(--muted); min-width: 80px;
+}
+
+.scale-lbl:last-child { text-align: right; }
+
+.scale-btns {
+  display: flex; gap: 6px; flex: 1; justify-content: center;
+}
+
+.scale-btn {
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+  color: var(--muted); font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  font-family: 'DM Mono', monospace;
+}
+
+.scale-btn:hover { border-color: var(--gold); color: var(--gold); }
+.scale-btn.selected { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+
+/* Erro de validação */
+.field-error {
+  font-size: 11px; color: var(--danger);
+  margin-top: 6px; display: flex; align-items: center; gap: 5px;
+}
+
+.field-error::before { content: '!'; width: 14px; height: 14px; border-radius: 50%; background: var(--danger); color: #fff; font-size: 9px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+.q-group.has-error .q-input,
+.q-group.has-error .q-select,
+.q-group.has-error .q-textarea {
+  border-color: var(--danger);
+}
+
+/* Navegação do slide */
+.slide-nav {
+  display: flex; gap: 12px; margin-top: 44px;
+  padding-top: 28px;
+  border-top: 1px solid var(--bord-s2);
+}
+
+.btn-back {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--muted); padding: 14px 28px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500;
+  border-radius: 4px; cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-back:hover { border-color: rgba(255,255,255,0.25); color: var(--white); }
+
+.btn-next {
+  flex: 1;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 50%, var(--gold) 100%);
+  background-size: 200%;
+  color: var(--bg); border: none;
+  padding: 14px 28px;
+  font-family: 'Syne', sans-serif;
+  font-size: 14px; font-weight: 700;
+  border-radius: 4px; cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 24px rgba(201,168,76,0.25);
+  position: relative; overflow: hidden;
+}
+
+.btn-next::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  transform: translateX(-100%); transition: transform 0.5s;
+}
+
+.btn-next:hover::after { transform: translateX(100%); }
+.btn-next:hover { transform: translateY(-1px); box-shadow: 0 8px 32px rgba(201,168,76,0.35); }
+
+/* Contador de blocos */
+.bloco-counter {
+  display: flex; gap: 5px; align-items: center;
+}
+
+.bloco-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  transition: all 0.3s;
+}
+
+.bloco-dot.ativo { background: var(--gold); transform: scale(1.3); }
+.bloco-dot.done  { background: rgba(201,168,76,0.5); }
+
+/* ═══════════════════════════════════════════
+   LOADING
+   ═══════════════════════════════════════════ */
+#screen-loading {
+  align-items: center; justify-content: center;
+  padding: 40px; text-align: center;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(201,168,76,0.06) 0%, transparent 60%),
+    var(--bg);
+}
+
+.loading-visual {
+  position: relative; width: 100px; height: 100px;
+  margin: 0 auto 48px;
+}
+
+.loading-ring {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(201,168,76,0.15);
+  animation: ringPulse 2s ease-in-out infinite;
+}
+
+.loading-ring:nth-child(2) {
+  inset: -12px;
+  border-color: rgba(201,168,76,0.08);
+  animation-delay: 0.3s;
+}
+
+.loading-ring:nth-child(3) {
+  inset: -24px;
+  border-color: rgba(201,168,76,0.04);
+  animation-delay: 0.6s;
+}
+
+.loading-core {
+  position: absolute; inset: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--gold2), var(--gold), var(--gold3));
+  animation: corePulse 2s ease-in-out infinite;
+  box-shadow: 0 0 40px rgba(201,168,76,0.4);
+  display: flex; align-items: center; justify-content: center;
+}
+
+@keyframes ringPulse {
+  0%,100% { transform: scale(1); opacity: 0.6; }
+  50%     { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes corePulse {
+  0%,100% { transform: scale(1); }
+  50%     { transform: scale(1.04); }
+}
+
+.loading-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px; font-weight: 700;
+  color: var(--white); margin-bottom: 10px;
+  letter-spacing: -0.3px;
+}
+
+.loading-status {
+  font-size: 13px; color: var(--muted);
+  margin-bottom: 36px; min-height: 20px;
+}
+
+.loading-track {
+  width: 280px; max-width: 90vw; height: 2px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px; overflow: hidden;
+  margin: 0 auto;
+}
+
+.loading-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold3), var(--gold), var(--gold2));
+  width: 0%; transition: width 0.4s ease;
+  box-shadow: 0 0 8px rgba(201,168,76,0.5);
+}
+
+/* ═══════════════════════════════════════════
+   RESULTADO
+   ═══════════════════════════════════════════ */
+#screen-result { min-height: 100vh; }
+
+/* Hero */
+.result-hero {
+  background:
+    radial-gradient(ellipse 100% 80% at 50% -20%, rgba(201,168,76,0.08) 0%, transparent 60%),
+    linear-gradient(180deg, #141416 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--bord-s2);
+  padding: 64px 24px 52px;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+
+.result-hero::before {
+  content: ''; position: absolute;
+  top: 0; left: 10%; right: 10%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.5;
+}
+
+.result-company {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.result-data {
+  font-size: 12px; color: var(--muted2);
+  margin-bottom: 40px;
+}
+
+/* Score ring */
+.score-ring-wrap {
+  position: relative; width: 180px; height: 180px;
+  margin: 0 auto 20px;
+}
+
+.score-ring-svg {
+  width: 180px; height: 180px;
+  transform: rotate(-90deg);
+}
+
+.ring-bg { fill: none; stroke: rgba(255,255,255,0.05); stroke-width: 8; }
+
+.ring-fill {
+  fill: none; stroke: var(--gold); stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 502; stroke-dashoffset: 502;
+  transition: stroke-dashoffset 2.2s cubic-bezier(0.4,0,0.2,1);
+  filter: drop-shadow(0 0 8px rgba(201,168,76,0.5));
+}
+
+.score-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+
+.score-number {
+  font-family: 'Syne', sans-serif;
+  font-size: 52px; font-weight: 900;
+  line-height: 1; color: var(--white);
+  letter-spacing: -2px;
+}
+
+.score-slash { font-size: 12px; color: var(--muted2); margin-top: 4px; }
+
+.score-classif {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px; font-weight: 700;
+  margin-bottom: 8px; color: var(--white);
+}
+
+.score-summary {
+  font-size: 14px; color: var(--muted);
+  max-width: 520px; margin: 0 auto;
+  line-height: 1.7; font-weight: 300;
+}
+
+/* Corpo do resultado */
+.result-body {
+  max-width: 800px; margin: 0 auto;
+  padding: 52px 24px 80px;
+}
+
+.result-sec-title {
+  font-size: 10px; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--gold);
+  font-weight: 600; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 14px;
+}
+
+.result-sec-title::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--bord), transparent);
+}
+
+/* Dimensões */
+.dims-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px; margin-bottom: 48px;
+}
+
+.dim-card {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--bord-s2);
+  border-radius: 8px; padding: 20px;
+  transition: border-color 0.2s;
+}
+
+.dim-card:hover { border-color: var(--bord-s); }
+
+.dim-name {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--muted); margin-bottom: 12px;
+}
+
+.dim-row {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 10px;
+}
+
+.dim-score {
+  font-family: 'Syne', sans-serif;
+  font-size: 30px; font-weight: 800; color: var(--white);
+}
+
+.dim-badge {
+  font-size: 9px; font-weight: 700;
+  padding: 3px 9px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+
+.b-critical { background: var(--d-bg); color: var(--danger); border: 1px solid rgba(224,85,85,0.2); }
+.b-alert    { background: var(--w-bg); color: var(--warn);   border: 1px solid rgba(212,146,74,0.2); }
+.b-ok       { background: var(--s-bg); color: var(--success); border: 1px solid rgba(77,201,138,0.2); }
+.b-strong   { background: var(--gold-d); color: var(--gold);  border: 1px solid var(--bord); }
+
+.dim-bar {
+  height: 3px; background: rgba(255,255,255,0.06);
+  border-radius: 3px; overflow: hidden;
+}
+
+.dim-bar-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 1.6s cubic-bezier(0.4,0,0.2,1);
+  width: 0%;
+}
+
+.bar-critical { background: var(--danger); }
+.bar-alert    { background: var(--warn); }
+.bar-ok       { background: var(--success); }
+.bar-strong   { background: linear-gradient(90deg, var(--gold3), var(--gold)); }
+
+/* Narrativa */
+.narrative-block {
+  background: rgba(201,168,76,0.03);
+  border: 1px solid var(--bord);
+  border-left: 2px solid var(--gold);
+  border-radius: 6px;
+  padding: 28px 32px;
+  margin-bottom: 20px;
+}
+
+.narrative-block p {
+  font-size: 14.5px; line-height: 1.85;
+  color: rgba(244,241,235,0.82);
+  margin-bottom: 16px;
+}
+
+.narrative-block p:last-child { margin-bottom: 0; }
+
+/* Findings */
+.findings-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 48px; }
+
+.finding-item {
+  display: flex; gap: 14px; padding: 16px 20px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.06);
+  align-items: flex-start;
+}
+
+.finding-ico { font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+
+.finding-text { font-size: 13.5px; line-height: 1.6; color: rgba(244,241,235,0.8); }
+.finding-text strong { color: var(--white); display: block; margin-bottom: 3px; font-weight: 600; }
+
+/* Sugestões */
+.sug-item {
+  display: flex; gap: 14px; padding: 16px 20px;
+  border-radius: 8px;
+  background: rgba(201,168,76,0.04);
+  border-left: 2px solid var(--gold);
+  border-top: 1px solid rgba(201,168,76,0.12);
+  border-right: 1px solid rgba(201,168,76,0.12);
+  border-bottom: 1px solid rgba(201,168,76,0.12);
+  margin-bottom: 10px;
+  align-items: flex-start;
+}
+
+.sug-area {
+  background: rgba(201,168,76,0.12);
+  border: 1px solid rgba(201,168,76,0.25);
+  border-radius: 4px;
+  padding: 3px 9px;
+  font-size: 9px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--gold); white-space: nowrap;
+  margin-top: 2px; flex-shrink: 0;
+}
+
+.sug-text { font-size: 13.5px; line-height: 1.6; color: rgba(244,241,235,0.8); }
+.sug-text strong { color: var(--white); display: block; margin-bottom: 3px; font-weight: 600; }
+
+/* CTA final */
+.result-cta {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(201,168,76,0.1) 0%, transparent 60%),
+    rgba(255,255,255,0.02);
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  padding: 44px 36px;
+  text-align: center;
+  position: relative; overflow: hidden;
+  margin-top: 52px;
+}
+
+.result-cta::before {
+  content: ''; position: absolute;
+  top: 0; left: 20%; right: 20%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.cta-tag {
+  font-size: 10px; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--gold);
+  font-weight: 600; margin-bottom: 14px; display: block;
+}
+
+.cta-h {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px; font-weight: 800;
+  color: var(--white); margin-bottom: 10px;
+  line-height: 1.15;
+}
+
+.cta-p {
+  font-size: 14px; color: var(--muted);
+  max-width: 420px; margin: 0 auto 28px;
+  line-height: 1.7; font-weight: 300;
+}
+
+.cta-price {
+  display: flex; align-items: center; justify-content: center;
+  gap: 14px; margin-bottom: 24px;
+}
+
+.cta-from { font-size: 14px; color: var(--muted2); text-decoration: line-through; }
+.cta-main {
+  font-family: 'Syne', sans-serif;
+  font-size: 38px; font-weight: 900;
+  background: linear-gradient(135deg, var(--gold2), var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.cta-items {
+  display: flex; flex-direction: column; gap: 7px;
+  max-width: 340px; margin: 0 auto 28px;
+  text-align: left;
+}
+
+.cta-item {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: rgba(244,241,235,0.75);
+}
+
+.cta-item::before {
+  content: ''; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--gold); flex-shrink: 0;
+}
+
+.btn-cta {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 50%, var(--gold) 100%);
+  background-size: 200%;
+  color: var(--bg); border: none;
+  padding: 18px 48px; border-radius: 4px;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px; font-weight: 700;
+  cursor: pointer; text-decoration: none;
+  box-shadow: 0 8px 40px rgba(201,168,76,0.3);
+  transition: all 0.3s; position: relative; overflow: hidden;
+}
+
+.btn-cta::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  transform: translateX(-100%); transition: transform 0.5s;
+}
+
+.btn-cta:hover::after { transform: translateX(100%); }
+.btn-cta:hover { transform: translateY(-2px); box-shadow: 0 16px 50px rgba(201,168,76,0.4); }
+
+.cta-disclaim { font-size: 12px; color: var(--muted2); margin-top: 14px; }
+
+/* Botão PDF */
+.btn-pdf {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent;
+  border: 1px solid rgba(201,168,76,0.35);
+  color: var(--gold); padding: 13px 28px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 600;
+  border-radius: 4px; cursor: pointer;
+  transition: all 0.25s; margin-bottom: 48px;
+}
+
+.btn-pdf:hover {
+  background: rgba(201,168,76,0.08);
+  border-color: var(--gold);
+}
+
+/* Footer */
+.result-footer {
+  text-align: center; padding: 24px;
+  border-top: 1px solid var(--bord-s2);
+  font-size: 11px; color: var(--muted2);
+  letter-spacing: 0.5px;
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVO
+   ═══════════════════════════════════════════ */
+
+  .scale-btn { width: 38px; height: 38px; font-size: 13px; }
+}
+
+/* Sugestões */
+.sug-item {
+  display: flex; gap: 14px; padding: 16px 20px;
+  border-radius: 8px;
+  background: rgba(201,168,76,0.04);
+  border-left: 2px solid var(--gold);
+  border-top: 1px solid rgba(201,168,76,0.12);
+  border-right: 1px solid rgba(201,168,76,0.12);
+  border-bottom: 1px solid rgba(201,168,76,0.12);
+  margin-bottom: 10px;
+  align-items: flex-start;
+}
+.sug-area {
+  background: rgba(201,168,76,0.12);
+  border: 1px solid rgba(201,168,76,0.25);
+  border-radius: 4px;
+  padding: 3px 9px;
+  font-size: 9px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--gold); white-space: nowrap;
+  margin-top: 2px; flex-shrink: 0;
+}
+.sug-text { font-size: 13.5px; line-height: 1.6; color: rgba(244,241,235,0.8); }
+.sug-text strong { color: var(--white); display: block; margin-bottom: 3px; font-weight: 600; }
+
+
+/* ═══════════════════════════════════════════
+   RESPONSIVO — TABLET E CELULAR
+   ═══════════════════════════════════════════ */
+
+/* Tablet — até 900px */
+@media (max-width: 900px) {
+  .cover-headline { font-size: clamp(36px, 8vw, 56px); }
+  .result-body { padding: 36px 20px 60px; }
+  .dims-grid { grid-template-columns: repeat(2, 1fr); }
+  .result-hero { padding: 52px 20px 40px; }
+  .slide { padding: 36px 20px 32px; }
+  .bloco-title { font-size: clamp(26px, 5vw, 36px); }
+}
+
+/* Celular — até 600px */
+@media (max-width: 600px) {
+  /* Cover */
+  .cover-inner { padding: 32px 20px; }
+  .cover-headline { font-size: clamp(34px, 9vw, 48px); letter-spacing: -0.5px; }
+  .cover-sub { font-size: 14px; margin-bottom: 28px; }
+  .cover-pills { gap: 8px; }
+  .cover-pill { font-size: 11.5px; padding: 7px 14px; }
+  .btn-start { padding: 16px 32px; font-size: 14px; width: 100%; justify-content: center; }
+  .cover-logo-wrap { margin-bottom: 28px; }
+
+  /* Form */
+  .form-topbar { padding: 0 16px; height: 54px; }
+  .topbar-name { font-size: 11px; }
+  .topbar-step { font-size: 10px; }
+  .progress-rail { top: 54px; }
+  .slides-wrapper { padding-top: 56px; }
+  .slide { padding: 28px 16px 28px; min-height: calc(100vh - 56px); }
+  .bloco-tag { font-size: 9px; letter-spacing: 3px; }
+  .bloco-title { font-size: clamp(24px, 7vw, 32px); }
+  .bloco-desc { font-size: 13px; margin-bottom: 28px; }
+  .q-label { font-size: 13.5px; }
+  .opts-grid { grid-template-columns: 1fr; }
+  .q-input, .q-select, .q-textarea { font-size: 16px; } /* evita zoom no iOS */
+  .slide-nav { flex-direction: column; gap: 10px; margin-top: 32px; }
+  .btn-back { width: 100%; text-align: center; }
+  .btn-next { width: 100%; }
+  .bloco-counter { display: none; }
+
+  /* Escala */
+  .scale-group { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .scale-lbl { min-width: auto; font-size: 11px; }
+  .scale-btns { width: 100%; justify-content: space-between; }
+  .scale-btn { width: 44px; height: 44px; font-size: 15px; }
+
+  /* Resultado */
+  .result-hero { padding: 40px 16px 32px; }
+  .score-ring-wrap { width: 150px; height: 150px; }
+  .score-ring-svg { width: 150px; height: 150px; }
+  .score-number { font-size: 42px; }
+  .score-classif { font-size: 16px; }
+  .score-summary { font-size: 13px; }
+  .result-body { padding: 28px 16px 60px; }
+  .dims-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dim-card { padding: 14px; }
+  .dim-score { font-size: 26px; }
+  .result-sec-title { font-size: 9px; letter-spacing: 3px; }
+  .narrative-block { padding: 18px 16px; }
+  .narrative-block p { font-size: 13.5px; }
+  .finding-item { padding: 13px 14px; }
+  .finding-text { font-size: 13px; }
+  .sug-item { flex-direction: column; gap: 8px; padding: 13px 14px; }
+  .result-cta { padding: 28px 16px; }
+  .cta-h { font-size: 22px; }
+  .cta-p { font-size: 13px; }
+  .cta-main { font-size: 32px; }
+  .btn-cta { padding: 15px 28px; font-size: 14px; width: 100%; justify-content: center; }
+  .btn-pdf { width: 100%; justify-content: center; }
+}
+
+/* Celular pequeno — até 380px */
+@media (max-width: 380px) {
+  .dims-grid { grid-template-columns: 1fr; }
+  .cover-headline { font-size: 30px; }
+  .scale-btn { width: 38px; height: 38px; font-size: 13px; }
+  .bloco-title { font-size: 22px; }
+}
+
+
+/* ─── Nome A7 na cover ─── */
+.a7-nome-cover {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(80px, 18vw, 130px);
+  font-weight: 900;
+  letter-spacing: -6px;
+  line-height: 0.9;
+  background: linear-gradient(135deg, #EDD06A 0%, #C9A84C 45%, #9A7030 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+.a7-sub-cover {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: rgba(244,241,235,0.45);
+  text-align: center;
+}
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     LOGO SVG — reutilizável
+     ══════════════════════════════════════ -->
+<svg style="display:none">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#E8C96A"/>
+      <stop offset="50%"  stop-color="#C9A84C"/>
+      <stop offset="100%" stop-color="#A07830"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- ══════════════════════════════════════
+     SCREEN 1: COVER
+     ══════════════════════════════════════ -->
+<div id="screen-cover" class="screen active">
+  <div class="cover-inner" style="margin:auto;width:100%;max-width:560px;padding:40px 24px;text-align:center">
+
+    <div class="cover-logo-wrap">
+      <div class="logo-a7">
+        <div class="a7-nome-cover">A7</div>
+        <div class="a7-sub-cover">Gestão e Consultoria Empresarial</div>
+      </div>
+      </div>
+    </div>
+
+    <span class="cover-eyebrow">Diagnóstico Empresarial</span>
+
+    <h1 class="cover-headline">
+      Descubra onde<br>sua empresa <span>realmente está</span>
+    </h1>
+
+    <p class="cover-sub">
+      Uma análise honesta, por área, da saúde do seu negócio — com recomendações concretas para você sair daqui sabendo exatamente o que mudar.
+    </p>
+
+    <div class="cover-pills">
+      <div class="cover-pill">Relatório completo por área</div>
+      <div class="cover-pill">Diagnóstico financeiro e fiscal</div>
+      <div class="cover-pill">Plano de ação concreto</div>
+      <div class="cover-pill">Acesso ao Portal A7</div>
+    </div>
+
+    <button class="btn-start" onclick="iniciarDiag()">
+      Iniciar meu diagnóstico
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+
+    <p class="cover-disclaimer">Confidencial · Leva em média 12 minutos · Sem compromisso</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 2: FORMULÁRIO (6 slides)
+     ══════════════════════════════════════ -->
+<div id="screen-form" class="screen">
+
+  <!-- Topbar fixo -->
+  <div class="form-topbar">
+    <div class="topbar-brand">
+      <svg class="topbar-logo" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        
+      </svg>
+      <span class="topbar-name">A7 Diagnóstico</span>
+    </div>
+    <div class="topbar-right">
+      <div class="bloco-counter" id="bloco-counter"></div>
+      <span class="topbar-step" id="topbar-step">Bloco 1 de 6</span>
+    </div>
+  </div>
+
+  <!-- Barra de progresso -->
+  <div class="progress-rail">
+    <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+  </div>
+
+  <!-- Slides -->
+  <div class="slides-wrapper">
+
+    <!-- ── SLIDE 0: Identificação ── -->
+    <div class="slide active" id="slide-0">
+      <div class="bloco-tag"><div class="bloco-tag-line"></div>Bloco 01</div>
+      <h2 class="bloco-title">Antes de tudo,<br>fale da sua <em>empresa</em></h2>
+      <p class="bloco-desc">Dados básicos para personalizar seu relatório. Nada disso é divulgado. Seja direto — as respostas moldam toda a análise.</p>
+
+      <div class="q-group">
+        <div class="q-label">Qual o nome fantasia da sua empresa?</div>
+        <input class="q-input" type="text" id="q01" placeholder="Ex: Padaria Central, Clínica Saúde Plena...">
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Qual é o setor de atuação?</div>
+        <select class="q-select" id="qsetor">
+          <option value="">Selecione o setor...</option>
+          <option>Tecnologia / Software</option>
+          <option>Saúde / Clínicas</option>
+          <option>Educação</option>
+          <option>Varejo / Comércio</option>
+          <option>Indústria / Manufatura</option>
+          <option>Serviços Profissionais</option>
+          <option>Alimentação / Restaurantes</option>
+          <option>Construção Civil</option>
+          <option>Agronegócio</option>
+          <option>Logística / Transporte</option>
+          <option>Consultoria</option>
+          <option>E-commerce</option>
+          <option>Outro</option>
+        </select>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Qual o tipo jurídico da empresa?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q02" id="q02a" value="MEI" onchange="handleTipo()"><label for="q02a"><span class="opt-dot"></span>MEI</label></div>
+          <div class="opt-card"><input type="radio" name="q02" id="q02b" value="ME/EPP Ltda" onchange="handleTipo()"><label for="q02b"><span class="opt-dot"></span>ME/EPP Ltda</label></div>
+          <div class="opt-card"><input type="radio" name="q02" id="q02c" value="S.A." onchange="handleTipo()"><label for="q02c"><span class="opt-dot"></span>S.A.</label></div>
+        </div>
+      </div>
+
+      <!-- Acordo de sócios — aparece se não MEI -->
+      <div class="q-group" id="qacordo-group" style="display:none">
+        <div class="q-label">Existe um acordo de sócios?</div>
+        <div class="q-hint">(Responder apenas em caso de sociedade)</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="qacordo" id="qacordoS" value="Sim"><label for="qacordoS"><span class="opt-dot"></span>Sim</label></div>
+          <div class="opt-card"><input type="radio" name="qacordo" id="qacordoN" value="Não"><label for="qacordoN"><span class="opt-dot"></span>Não</label></div>
+          <div class="opt-card"><input type="radio" name="qacordo" id="qacordoNA" value="Não tenho sócios"><label for="qacordoNA"><span class="opt-dot"></span>Não tenho sócios</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Qual o regime tributário atual?</div>
+        <div class="mei-overlay" id="q03-overlay">MEI já é um regime tributário — o SIMEI. Essa pergunta não se aplica.</div>
+        <div class="opts-grid" id="q03-options">
+          <div class="opt-card"><input type="radio" name="q03" id="q03a" value="Simples Nacional"><label for="q03a"><span class="opt-dot"></span>Simples Nacional</label></div>
+          <div class="opt-card"><input type="radio" name="q03" id="q03b" value="Lucro Presumido"><label for="q03b"><span class="opt-dot"></span>Lucro Presumido</label></div>
+          <div class="opt-card"><input type="radio" name="q03" id="q03c" value="Lucro Real"><label for="q03c"><span class="opt-dot"></span>Lucro Real</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Faturamento médio mensal aproximado?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q04" id="q04a" value="Até R$30k"><label for="q04a"><span class="opt-dot"></span>Até R$ 30 mil</label></div>
+          <div class="opt-card"><input type="radio" name="q04" id="q04b" value="R$30k–R$100k"><label for="q04b"><span class="opt-dot"></span>R$ 30k – R$ 100k</label></div>
+          <div class="opt-card"><input type="radio" name="q04" id="q04c" value="R$100k–R$500k"><label for="q04c"><span class="opt-dot"></span>R$ 100k – R$ 500k</label></div>
+          <div class="opt-card"><input type="radio" name="q04" id="q04d" value="Acima de R$500k"><label for="q04d"><span class="opt-dot"></span>Acima de R$ 500k</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Há quanto tempo a empresa está em operação?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q05" id="q05a" value="Menos de 1 ano"><label for="q05a"><span class="opt-dot"></span>Menos de 1 ano</label></div>
+          <div class="opt-card"><input type="radio" name="q05" id="q05b" value="1 a 3 anos"><label for="q05b"><span class="opt-dot"></span>1 a 3 anos</label></div>
+          <div class="opt-card"><input type="radio" name="q05" id="q05c" value="3 a 10 anos"><label for="q05c"><span class="opt-dot"></span>3 a 10 anos</label></div>
+          <div class="opt-card"><input type="radio" name="q05" id="q05d" value="Mais de 10 anos"><label for="q05d"><span class="opt-dot"></span>Mais de 10 anos</label></div>
+        </div>
+      </div>
+
+      <div class="slide-nav">
+        <button class="btn-next" onclick="nextSlide(0)">Continuar → Saúde Financeira</button>
+      </div>
+    </div>
+
+    <!-- ── SLIDE 1: Saúde Financeira ── -->
+    <div class="slide" id="slide-1">
+      <div class="bloco-tag"><div class="bloco-tag-line"></div>Bloco 02</div>
+      <h2 class="bloco-title">Como está o<br><em>dinheiro</em> na empresa?</h2>
+      <p class="bloco-desc">Esse bloco revela os maiores riscos financeiros do negócio. Responda com honestidade — o diagnóstico é confidencial e quanto mais preciso, mais útil o resultado.</p>
+
+      <div class="q-group">
+        <div class="q-label">Você sabe, hoje, quanto vai entrar e sair nos próximos 30 dias?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q06" id="q06a" value="Sim, tenho controle preciso"><label for="q06a"><span class="opt-dot"></span>Sim, tenho controle preciso</label></div>
+          <div class="opt-card"><input type="radio" name="q06" id="q06b" value="Tenho uma ideia aproximada"><label for="q06b"><span class="opt-dot"></span>Tenho uma ideia aproximada</label></div>
+          <div class="opt-card"><input type="radio" name="q06" id="q06c" value="Não tenho controle"><label for="q06c"><span class="opt-dot"></span>Não tenho controle</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">A empresa possui dívidas financeiras?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q07" id="q07a" value="Não possui dívidas"><label for="q07a"><span class="opt-dot"></span>Não, está limpa</label></div>
+          <div class="opt-card"><input type="radio" name="q07" id="q07b" value="Dívidas controladas"><label for="q07b"><span class="opt-dot"></span>Sim, mas controladas</label></div>
+          <div class="opt-card"><input type="radio" name="q07" id="q07c" value="Dívidas comprometendo fluxo"><label for="q07c"><span class="opt-dot"></span>Sim, pesando no fluxo</label></div>
+          <div class="opt-card"><input type="radio" name="q07" id="q07d" value="Em renegociação"><label for="q07d"><span class="opt-dot"></span>Em renegociação</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">As finanças pessoais dos sócios estão separadas da empresa?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q08" id="q08a" value="Totalmente separadas"><label for="q08a"><span class="opt-dot"></span>Totalmente separadas</label></div>
+          <div class="opt-card"><input type="radio" name="q08" id="q08b" value="Parcialmente separadas"><label for="q08b"><span class="opt-dot"></span>Parcialmente</label></div>
+          <div class="opt-card"><input type="radio" name="q08" id="q08c" value="Misturadas"><label for="q08c"><span class="opt-dot"></span>Se misturam bastante</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">A empresa tem reserva financeira para imprevistos?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q09" id="q09a" value="Reserva de 3+ meses"><label for="q09a"><span class="opt-dot"></span>Sim, 3 meses ou mais</label></div>
+          <div class="opt-card"><input type="radio" name="q09" id="q09b" value="Reserva pequena"><label for="q09b"><span class="opt-dot"></span>Sim, mas pouca coisa</label></div>
+          <div class="opt-card"><input type="radio" name="q09" id="q09c" value="Sem reserva"><label for="q09c"><span class="opt-dot"></span>Não tem reserva</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">A empresa tem DRE ou relatório gerencial atualizado?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q10" id="q10a" value="Sim, acompanho mensalmente"><label for="q10a"><span class="opt-dot"></span>Sim, todo mês</label></div>
+          <div class="opt-card"><input type="radio" name="q10" id="q10b" value="Às vezes"><label for="q10b"><span class="opt-dot"></span>Às vezes</label></div>
+          <div class="opt-card"><input type="radio" name="q10" id="q10c" value="Não tenho"><label for="q10c"><span class="opt-dot"></span>Não tenho</label></div>
+        </div>
+      </div>
+
+      <div class="slide-nav">
+        <button class="btn-back" onclick="prevSlide(1)">← Voltar</button>
+        <button class="btn-next" onclick="nextSlide(1)">Continuar → Fiscal</button>
+      </div>
+    </div>
+
+    <!-- ── SLIDE 2: Fiscal e Tributário ── -->
+    <div class="slide" id="slide-2">
+      <div class="bloco-tag"><div class="bloco-tag-line"></div>Bloco 03</div>
+      <h2 class="bloco-title">Impostos e<br><em>obrigações fiscais</em></h2>
+      <p class="bloco-desc">Onde muitas empresas perdem dinheiro sem saber — ou acumulam riscos silenciosamente. Suas respostas aqui revelam oportunidades reais de economia.</p>
+
+      <div class="q-group">
+        <div class="q-label">A empresa está em dia com impostos e obrigações fiscais?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q11" id="q11a" value="Em dia"><label for="q11a"><span class="opt-dot"></span>Sim, em dia</label></div>
+          <div class="opt-card"><input type="radio" name="q11" id="q11b" value="Algumas pendências"><label for="q11b"><span class="opt-dot"></span>Algumas pendências</label></div>
+          <div class="opt-card"><input type="radio" name="q11" id="q11c" value="Débitos significativos"><label for="q11c"><span class="opt-dot"></span>Débitos relevantes em aberto</label></div>
+          <div class="opt-card"><input type="radio" name="q11" id="q11d" value="Não sei"><label for="q11d"><span class="opt-dot"></span>Não tenho certeza</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Você sabe se está pagando o mínimo de imposto que poderia?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q12" id="q12a" value="Sim, já fez planejamento"><label for="q12a"><span class="opt-dot"></span>Sim, já fiz planejamento tributário</label></div>
+          <div class="opt-card"><input type="radio" name="q12" id="q12b" value="Nunca fez"><label for="q12b"><span class="opt-dot"></span>Nunca fiz, pago o que vem</label></div>
+          <div class="opt-card"><input type="radio" name="q12" id="q12c" value="Não sabe o que é"><label for="q12c"><span class="opt-dot"></span>Nunca ouvi falar / não sei</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Existe alguma fiscalização ou notificação fiscal em andamento?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q13" id="q13a" value="Não"><label for="q13a"><span class="opt-dot"></span>Não</label></div>
+          <div class="opt-card"><input type="radio" name="q13" id="q13b" value="Sim"><label for="q13b"><span class="opt-dot"></span>Sim</label></div>
+          <div class="opt-card"><input type="radio" name="q13" id="q13c" value="Não sabe"><label for="q13c"><span class="opt-dot"></span>Não sei / não acompanho</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Como você avalia sua relação com o escritório de contabilidade?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q14" id="q14a" value="Parceiro estratégico"><label for="q14a"><span class="opt-dot"></span>Parceiro estratégico</label></div>
+          <div class="opt-card"><input type="radio" name="q14" id="q14b" value="Só cumpre obrigações"><label for="q14b"><span class="opt-dot"></span>Só cumpre obrigações</label></div>
+          <div class="opt-card"><input type="radio" name="q14" id="q14c" value="Relacionamento ruim"><label for="q14c"><span class="opt-dot"></span>Relação ruim / inexistente</label></div>
+          <div class="opt-card"><input type="radio" name="q14" id="q14d" value="Sem contador"><label for="q14d"><span class="opt-dot"></span>Não tenho contador</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">A empresa vende para quem? (pode marcar mais de uma)</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="checkbox" name="q15mercado" id="q15ma" value="Pessoa física"><label for="q15ma"><span class="opt-check"></span>Pessoa física</label></div>
+          <div class="opt-card"><input type="checkbox" name="q15mercado" id="q15mb" value="Outras empresas (B2B)"><label for="q15mb"><span class="opt-check"></span>Outras empresas (B2B)</label></div>
+          <div class="opt-card"><input type="checkbox" name="q15mercado" id="q15mc" value="Poder público / governo"><label for="q15mc"><span class="opt-check"></span>Poder público</label></div>
+          <div class="opt-card"><input type="checkbox" name="q15mercado" id="q15md" value="Misto"><label for="q15md"><span class="opt-check"></span>Misto</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">A empresa presta serviços ou vende produtos?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q16atividade" id="q16aa" value="Só serviços"><label for="q16aa"><span class="opt-dot"></span>Só serviços</label></div>
+          <div class="opt-card"><input type="radio" name="q16atividade" id="q16ab" value="Só produtos"><label for="q16ab"><span class="opt-dot"></span>Só produtos</label></div>
+          <div class="opt-card"><input type="radio" name="q16atividade" id="q16ac" value="Serviços e produtos"><label for="q16ac"><span class="opt-dot"></span>Ambos</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Você já ouviu falar da Reforma Tributária (CBS, IBS e IS — vigência a partir de 2027)?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q17reforma" id="q17ra" value="Sim, entendo bem o impacto"><label for="q17ra"><span class="opt-dot"></span>Sim, entendo o impacto</label></div>
+          <div class="opt-card"><input type="radio" name="q17reforma" id="q17rb" value="Ouvi falar mas não entendi"><label for="q17rb"><span class="opt-dot"></span>Ouvi, mas não entendi</label></div>
+          <div class="opt-card"><input type="radio" name="q17reforma" id="q17rc" value="Não sei o que é"><label for="q17rc"><span class="opt-dot"></span>Não sei o que é</label></div>
+        </div>
+      </div>
+
+      <div class="slide-nav">
+        <button class="btn-back" onclick="prevSlide(2)">← Voltar</button>
+        <button class="btn-next" onclick="nextSlide(2)">Continuar → Operação</button>
+      </div>
+    </div>
+
+    <!-- ── SLIDE 3: Operação e Pessoas ── -->
+    <div class="slide" id="slide-3">
+      <div class="bloco-tag"><div class="bloco-tag-line"></div>Bloco 04</div>
+      <h2 class="bloco-title">Como a empresa<br><em>funciona</em> por dentro?</h2>
+      <p class="bloco-desc">Aqui identificamos os gargalos operacionais que travam o crescimento. Uma empresa que depende demais do dono não cresce — ela sobrevive.</p>
+
+      <div class="q-group">
+        <div class="q-label">Quantas pessoas trabalham na empresa (incluindo sócios)?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q15" id="q15a" value="Só eu (solopreneur)"><label for="q15a"><span class="opt-dot"></span>Só eu</label></div>
+          <div class="opt-card"><input type="radio" name="q15" id="q15b" value="2 a 5 pessoas"><label for="q15b"><span class="opt-dot"></span>2 a 5</label></div>
+          <div class="opt-card"><input type="radio" name="q15" id="q15c" value="6 a 20 pessoas"><label for="q15c"><span class="opt-dot"></span>6 a 20</label></div>
+          <div class="opt-card"><input type="radio" name="q15" id="q15d" value="Mais de 20 pessoas"><label for="q15d"><span class="opt-dot"></span>Mais de 20</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Os colaboradores têm funções claramente definidas?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q16" id="q16a" value="Sim, bem definidas"><label for="q16a"><span class="opt-dot"></span>Sim, bem definidas</label></div>
+          <div class="opt-card"><input type="radio" name="q16" id="q16b" value="Parcialmente"><label for="q16b"><span class="opt-dot"></span>Parcialmente</label></div>
+          <div class="opt-card"><input type="radio" name="q16" id="q16c" value="Fazem de tudo"><label for="q16c"><span class="opt-dot"></span>Cada um faz o que aparece</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">O negócio depende de você para funcionar no dia a dia?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q17" id="q17a" value="Funciona sem mim"><label for="q17a"><span class="opt-dot"></span>Funciona bem sem mim</label></div>
+          <div class="opt-card"><input type="radio" name="q17" id="q17b" value="Depende parcialmente"><label for="q17b"><span class="opt-dot"></span>Depende parcialmente</label></div>
+          <div class="opt-card"><input type="radio" name="q17" id="q17c" value="Trava sem mim"><label for="q17c"><span class="opt-dot"></span>Trava se eu sair</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">A empresa usa algum sistema de gestão (ERP, CRM, financeiro)?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q18" id="q18a" value="Sim, ERP completo"><label for="q18a"><span class="opt-dot"></span>Sim, sistema completo</label></div>
+          <div class="opt-card"><input type="radio" name="q18" id="q18b" value="Planilhas e apps básicos"><label for="q18b"><span class="opt-dot"></span>Planilhas / apps básicos</label></div>
+          <div class="opt-card"><input type="radio" name="q18" id="q18c" value="Controles manuais"><label for="q18c"><span class="opt-dot"></span>Controles manuais</label></div>
+          <div class="opt-card"><input type="radio" name="q18" id="q18d" value="Sem controle"><label for="q18d"><span class="opt-dot"></span>Nenhum controle</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Os processos internos estão documentados?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q19" id="q19a" value="Sim, documentados"><label for="q19a"><span class="opt-dot"></span>Sim, bem documentados</label></div>
+          <div class="opt-card"><input type="radio" name="q19" id="q19b" value="Parcialmente"><label for="q19b"><span class="opt-dot"></span>Alguns processos</label></div>
+          <div class="opt-card"><input type="radio" name="q19" id="q19c" value="Não documentados"><label for="q19c"><span class="opt-dot"></span>Tudo na cabeça</label></div>
+        </div>
+      </div>
+
+      <div class="slide-nav">
+        <button class="btn-back" onclick="prevSlide(3)">← Voltar</button>
+        <button class="btn-next" onclick="nextSlide(3)">Continuar → Vendas</button>
+      </div>
+    </div>
+
+    <!-- ── SLIDE 4: Vendas e Mercado ── -->
+    <div class="slide" id="slide-4">
+      <div class="bloco-tag"><div class="bloco-tag-line"></div>Bloco 05</div>
+      <h2 class="bloco-title">De onde vem o<br><em>crescimento</em>?</h2>
+      <p class="bloco-desc">A saúde comercial e o marketing revelam a sustentabilidade real do negócio. Faturamento que não cresce com processo não é crescimento — é sorte.</p>
+
+      <div class="q-group">
+        <div class="q-label">A empresa tem uma estratégia de vendas ou depende de indicações?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q20" id="q20a" value="Estratégia comercial definida"><label for="q20a"><span class="opt-dot"></span>Estratégia comercial clara</label></div>
+          <div class="opt-card"><input type="radio" name="q20" id="q20b" value="Mistura de estratégia e indicação"><label for="q20b"><span class="opt-dot"></span>Mistura estratégia e indicação</label></div>
+          <div class="opt-card"><input type="radio" name="q20" id="q20c" value="Só indicações"><label for="q20c"><span class="opt-dot"></span>Vive de indicações</label></div>
+          <div class="opt-card"><input type="radio" name="q20" id="q20d" value="Não tenho estratégia definida"><label for="q20d"><span class="opt-dot"></span>Sem estratégia definida</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">A empresa sabe qual é o custo de aquisição de um novo cliente?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q21" id="q21a" value="Sabe o CAC"><label for="q21a"><span class="opt-dot"></span>Sim, sei quanto custa</label></div>
+          <div class="opt-card"><input type="radio" name="q21" id="q21b" value="Estimativa"><label for="q21b"><span class="opt-dot"></span>Tenho uma estimativa</label></div>
+          <div class="opt-card"><input type="radio" name="q21" id="q21c" value="Não sabe"><label for="q21c"><span class="opt-dot"></span>Nunca calculei</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">A precificação foi calculada com base em custos e margem desejada?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q22" id="q22a" value="Precificação estruturada"><label for="q22a"><span class="opt-dot"></span>Sim, tenho método</label></div>
+          <div class="opt-card"><input type="radio" name="q22" id="q22b" value="Baseado no mercado"><label for="q22b"><span class="opt-dot"></span>Cobro o que o mercado paga</label></div>
+          <div class="opt-card"><input type="radio" name="q22" id="q22c" value="Intuitiva"><label for="q22c"><span class="opt-dot"></span>Baseada no feeling</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Como está o faturamento nos últimos 12 meses?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q23" id="q23a" value="Crescendo"><label for="q23a"><span class="opt-dot"></span>Crescendo consistentemente</label></div>
+          <div class="opt-card"><input type="radio" name="q23" id="q23b" value="Estável"><label for="q23b"><span class="opt-dot"></span>Estável</label></div>
+          <div class="opt-card"><input type="radio" name="q23" id="q23c" value="Oscilando"><label for="q23c"><span class="opt-dot"></span>Oscilando muito</label></div>
+          <div class="opt-card"><input type="radio" name="q23" id="q23d" value="Caindo"><label for="q23d"><span class="opt-dot"></span>Caindo</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Como é o marketing da empresa hoje?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="qmkt1" id="qmkt1A" value="Marketing estruturado com estratégia definida" onchange="handleMarketing()"><label for="qmkt1A"><span class="opt-dot"></span>Marketing estruturado e estratégico</label></div>
+          <div class="opt-card"><input type="radio" name="qmkt1" id="qmkt1B" value="Fazemos algumas ações, mas sem consistência" onchange="handleMarketing()"><label for="qmkt1B"><span class="opt-dot"></span>Algumas ações, sem consistência</label></div>
+          <div class="opt-card"><input type="radio" name="qmkt1" id="qmkt1C" value="Só redes sociais de forma esporádica" onchange="handleMarketing()"><label for="qmkt1C"><span class="opt-dot"></span>Redes sociais esporádicas</label></div>
+          <div class="opt-card"><input type="radio" name="qmkt1" id="qmkt1D" value="Não fazemos marketing" onchange="handleMarketing()"><label for="qmkt1D"><span class="opt-dot"></span>Não fazemos marketing</label></div>
+        </div>
+      </div>
+
+      <div class="q-group" id="qmkt2-group">
+        <div class="q-label">Como é medido o resultado do marketing?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="qmkt2" id="qmkt2A" value="Medimos com métricas claras (ROI, CAC, leads gerados)"><label for="qmkt2A"><span class="opt-dot"></span>Com métricas claras (ROI, CAC, leads)</label></div>
+          <div class="opt-card"><input type="radio" name="qmkt2" id="qmkt2B" value="Acompanhamos de forma informal, sem métricas precisas"><label for="qmkt2B"><span class="opt-dot"></span>De forma informal</label></div>
+          <div class="opt-card"><input type="radio" name="qmkt2" id="qmkt2C" value="Não medimos o resultado do marketing"><label for="qmkt2C"><span class="opt-dot"></span>Não medimos</label></div>
+        </div>
+      </div>
+
+      <div class="slide-nav">
+        <button class="btn-back" onclick="prevSlide(4)">← Voltar</button>
+        <button class="btn-next" onclick="nextSlide(4)">Continuar → Estratégia</button>
+      </div>
+    </div>
+
+    <!-- ── SLIDE 5: Estratégia e Visão ── -->
+    <div class="slide" id="slide-5">
+      <div class="bloco-tag"><div class="bloco-tag-line"></div>Bloco 06 · Final</div>
+      <h2 class="bloco-title">Para onde o<br><em>negócio vai</em>?</h2>
+      <p class="bloco-desc">Última etapa. Suas respostas aqui calibram as recomendações mais importantes. Seja direto sobre onde quer chegar.</p>
+
+      <div class="q-group">
+        <div class="q-label">A empresa tem planejamento estratégico com metas para os próximos 12 meses?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q24" id="q24a" value="Sim, planejamento formal"><label for="q24a"><span class="opt-dot"></span>Sim, com metas documentadas</label></div>
+          <div class="opt-card"><input type="radio" name="q24" id="q24b" value="Metas informais"><label for="q24b"><span class="opt-dot"></span>Tenho metas, mas informal</label></div>
+          <div class="opt-card"><input type="radio" name="q24" id="q24c" value="Sem planejamento"><label for="q24c"><span class="opt-dot"></span>Sem planejamento</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Qual é o maior desafio da empresa hoje?</div>
+        <div class="opts-grid">
+          <div class="opt-card"><input type="radio" name="q25" id="q25a" value="Falta de capital/fluxo"><label for="q25a"><span class="opt-dot"></span>Falta de capital / fluxo</label></div>
+          <div class="opt-card"><input type="radio" name="q25" id="q25b" value="Dificuldade em vender/crescer"><label for="q25b"><span class="opt-dot"></span>Dificuldade em crescer</label></div>
+          <div class="opt-card"><input type="radio" name="q25" id="q25c" value="Gestão de equipe"><label for="q25c"><span class="opt-dot"></span>Gestão de equipe</label></div>
+          <div class="opt-card"><input type="radio" name="q25" id="q25d" value="Carga tributária"><label for="q25d"><span class="opt-dot"></span>Carga tributária alta</label></div>
+          <div class="opt-card"><input type="radio" name="q25" id="q25e" value="Falta de processos"><label for="q25e"><span class="opt-dot"></span>Falta de processos</label></div>
+          <div class="opt-card"><input type="radio" name="q25" id="q25f" value="Outro"><label for="q25f"><span class="opt-dot"></span>Outro</label></div>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">O quanto você, como gestor, conhece os números do próprio negócio?</div>
+        <div class="scale-group">
+          <span class="scale-lbl">Conheço pouco</span>
+          <div class="scale-btns" id="scale27">
+            <button class="scale-btn" onclick="selScale('q27',1,this)">1</button>
+            <button class="scale-btn" onclick="selScale('q27',2,this)">2</button>
+            <button class="scale-btn" onclick="selScale('q27',3,this)">3</button>
+            <button class="scale-btn" onclick="selScale('q27',4,this)">4</button>
+            <button class="scale-btn" onclick="selScale('q27',5,this)">5</button>
+          </div>
+          <span class="scale-lbl">Conheço muito bem</span>
+        </div>
+      </div>
+
+      <div class="q-group">
+        <div class="q-label">Qual o objetivo principal que você quer alcançar nos próximos 12 meses?</div>
+        <textarea class="q-textarea" id="q26" placeholder="Ex: dobrar o faturamento, reduzir custos, regularizar a situação fiscal, montar uma equipe, abrir nova unidade..."></textarea>
+      </div>
+
+      <div class="slide-nav">
+        <button class="btn-back" onclick="prevSlide(5)">← Voltar</button>
+        <button class="btn-next" onclick="submitDiag()" id="btn-submit">Gerar meu diagnóstico →</button>
+      </div>
+    </div>
+
+  </div><!-- /slides-wrapper -->
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 3: LOADING
+     ══════════════════════════════════════ -->
+<div id="screen-loading" class="screen">
+  <div style="margin:auto;text-align:center;padding:40px 24px;max-width:480px">
+    <div class="loading-visual">
+      <div class="loading-ring"></div>
+      <div class="loading-ring"></div>
+      <div class="loading-ring"></div>
+      <div class="loading-core">
+        <svg width="28" height="28" viewBox="0 0 120 120" fill="none">
+          
+        </svg>
+      </div>
+    </div>
+    <h2 class="loading-title">Analisando sua empresa</h2>
+    <p class="loading-status" id="loadStatus">Processando suas respostas...</p>
+    <div class="loading-track">
+      <div class="loading-fill" id="loadBar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 4: RESULTADO
+     ══════════════════════════════════════ -->
+<div id="screen-result" class="screen">
+  <!-- Hero -->
+  <div class="result-hero">
+    <p class="result-company" id="rCompany">—</p>
+    <p class="result-data" id="rData"></p>
+
+    <div class="score-ring-wrap">
+      <svg class="score-ring-svg" viewBox="0 0 180 180">
+        <circle class="ring-bg" cx="90" cy="90" r="80"/>
+        <circle class="ring-fill" id="rRing" cx="90" cy="90" r="80"/>
+      </svg>
+      <div class="score-center">
+        <span class="score-number" id="rScore">0</span>
+        <span class="score-slash">/ 100</span>
+      </div>
+    </div>
+
+    <p class="score-classif" id="rClassif"></p>
+    <p class="score-summary" id="rSummary"></p>
+  </div>
+
+  <!-- Corpo -->
+  <div class="result-body">
+
+    <p class="result-sec-title">Diagnóstico por área</p>
+    <div class="dims-grid" id="rDims"></div>
+
+    <p class="result-sec-title">Análise completa</p>
+    <div class="narrative-block" id="rNarrative"><p>Carregando análise...</p></div>
+
+    <p class="result-sec-title">Pontos críticos identificados</p>
+    <div class="findings-list" id="rFindings"></div>
+
+    <p class="result-sec-title" style="margin-top:40px">Recomendações por área</p>
+    <div id="rSugestoes" style="margin-bottom:40px"></div>
+
+    <!-- Botão PDF -->
+    <div style="text-align:center;margin-bottom:48px">
+      <button class="btn-pdf" onclick="gerarPDF()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 1h6l4 4v10H2V1h2zm6 0v4h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Baixar relatório em PDF
+      </button>
+    </div>
+
+            <p class="result-sec-title" style="margin-top:40px">Recomendações por área</p>
+        <div id="rSugestoes" style="margin-bottom:40px"></div>
+
+        <!-- CTA -->
+    <div class="result-cta">
+      <span class="cta-tag">Próximo passo</span>
+      <h2 class="cta-h">Sessão de Priorização<br>Estratégica com a A7</h2>
+      <p class="cta-p">Apresentamos seu diagnóstico ao vivo, priorizamos o que atacar primeiro e montamos um plano de ação personalizado com você.</p>
+      <div class="cta-price">
+        <span class="cta-from">R$ 150</span>
+        <span class="cta-main">R$ 97</span>
+      </div>
+      <div class="cta-items">
+        <div class="cta-item">1 hora com especialista A7</div>
+        <div class="cta-item">Apresentação detalhada do diagnóstico</div>
+        <div class="cta-item">Plano de ação com prioridades claras</div>
+        <div class="cta-item">Proposta personalizada se houver fit</div>
+      </div>
+      <a href="https://hotmart.com" target="_blank" class="btn-cta">
+        Quero agendar minha sessão
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </a>
+      <p class="cta-disclaim">Vagas limitadas · Atendimento online · Sem compromisso</p>
+    </div>
+
+  </div>
+
+  <div class="result-footer">
+    © A7 Gestão e Consultoria Empresarial · Diagnóstico confidencial · Palhoça/SC
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+     ══════════════════════════════════════ -->
+<script>
+// ── STATE ──────────────────────────────────────────────
+const answers = {};
+const scaleValues = {};
+let slideAtual = 0;
+const TOTAL = 6;
+
+// ── SCREENS ────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const el = document.getElementById(id);
+  el.style.display = '';
+  el.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── COVER ──────────────────────────────────────────────
+function iniciarDiag() {
+  showScreen('screen-form');
+  goSlide(0, false);
+  buildCounter();
+}
+
+// ── SLIDES ─────────────────────────────────────────────
+function buildCounter() {
+  const c = document.getElementById('bloco-counter');
+  if (!c) return;
+  c.innerHTML = Array.from({length: TOTAL}, (_, i) =>
+    `<div class="bloco-dot ${i === 0 ? 'ativo' : ''}" id="bdot-${i}"></div>`
+  ).join('');
+}
+
+function goSlide(n, back) {
+  // ocultar todos
+  document.querySelectorAll('.slide').forEach(s => s.classList.remove('active', 'back-anim'));
+  slideAtual = n;
+  const slide = document.getElementById('slide-' + n);
+  if (back) slide.classList.add('back-anim');
+  slide.classList.add('active');
+  // progress
+  const pct = (n / TOTAL) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  // step label
+  const step = document.getElementById('topbar-step');
+  if (step) step.textContent = `Bloco ${n + 1} de ${TOTAL}`;
+  // counter dots
+  for (let i = 0; i < TOTAL; i++) {
+    const dot = document.getElementById('bdot-' + i);
+    if (!dot) continue;
+    dot.className = 'bloco-dot' + (i < n ? ' done' : i === n ? ' ativo' : '');
+  }
+  window.scrollTo(0, 0);
+}
+
+function nextSlide(cur) {
+  if (!validarSlide(cur)) return;
+  coletarSlide(cur);
+  if (cur < TOTAL - 1) goSlide(cur + 1, false);
+}
+
+function prevSlide(cur) {
+  if (cur > 0) { coletarSlide(cur); goSlide(cur - 1, true); }
+}
+
+// ── VALIDAÇÃO ──────────────────────────────────────────
+function validarSlide(idx) {
+  const slide = document.getElementById('slide-' + idx);
+  let ok = true, first = null;
+  slide.querySelectorAll('.field-error').forEach(e => e.remove());
+  slide.querySelectorAll('.q-group.has-error').forEach(g => g.classList.remove('has-error'));
+
+  // Inputs text/textarea obrigatórios
+  slide.querySelectorAll('.q-input[id], .q-textarea[id]').forEach(inp => {
+    if (!inp.value.trim()) { markErr(inp.closest('.q-group'), 'Campo obrigatório'); ok = false; if (!first) first = inp.closest('.q-group'); }
+  });
+
+  // Selects obrigatórios
+  slide.querySelectorAll('.q-select[id]').forEach(sel => {
+    if (!sel.value) { markErr(sel.closest('.q-group'), 'Selecione uma opção'); ok = false; if (!first) first = sel.closest('.q-group'); }
+  });
+
+  // Radios
+  const rnames = new Set();
+  slide.querySelectorAll('input[type="radio"]').forEach(r => rnames.add(r.name));
+  rnames.forEach(name => {
+    if (name === 'q03') { const op = document.getElementById('q03-options'); if (op && op.style.display === 'none') return; }
+    if (name === 'qacordo') { const g = document.getElementById('qacordo-group'); if (!g || g.style.display === 'none') return; }
+    if (name === 'qmkt2') { const v = document.querySelector('input[name="qmkt1"]:checked')?.value; if (v === 'Não fazemos marketing') return; }
+    const f = slide.querySelector('input[name="' + name + '"]');
+    if (!f) return;
+    if (!slide.querySelector('input[name="' + name + '"]:checked')) {
+      markErr(f.closest('.q-group'), 'Selecione uma opção');
+      ok = false; if (!first) first = f.closest('.q-group');
+    }
+  });
+
+  // Checkboxes
+  const cnames = new Set();
+  slide.querySelectorAll('input[type="checkbox"]').forEach(c => cnames.add(c.name));
+  cnames.forEach(name => {
+    const f = slide.querySelector('input[name="' + name + '"]');
+    if (!f) return;
+    if (!slide.querySelector('input[name="' + name + '"]:checked')) {
+      markErr(f.closest('.q-group'), 'Selecione ao menos uma');
+      ok = false; if (!first) first = f.closest('.q-group');
+    }
+  });
+
+  // Scale q27 (só no slide 5)
+  if (idx === 5 && !scaleValues['q27']) {
+    const sg = slide.querySelector('.scale-group');
+    if (sg) { markErr(sg.closest('.q-group'), 'Selecione um valor'); ok = false; if (!first) first = sg.closest('.q-group'); }
+  }
+
+  if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return ok;
+}
+
+function markErr(g, msg) {
+  if (!g) return;
+  g.classList.add('has-error');
+  const d = document.createElement('div');
+  d.className = 'field-error'; d.textContent = msg;
+  g.appendChild(d);
+}
+
+// ── COLETA ─────────────────────────────────────────────
+function coletarSlide(idx) {
+  const slide = document.getElementById('slide-' + idx);
+  slide.querySelectorAll('.q-input[id], .q-textarea[id], .q-select[id]').forEach(i => { if (i.id) answers[i.id] = i.value; });
+  slide.querySelectorAll('input[type="radio"]:checked').forEach(r => { answers[r.name] = r.value; });
+  const cn = new Set();
+  slide.querySelectorAll('input[type="checkbox"]').forEach(c => cn.add(c.name));
+  cn.forEach(n => {
+    const ch = slide.querySelectorAll('input[name="' + n + '"]:checked');
+    answers[n] = Array.from(ch).map(c => c.value).join(', ');
+  });
+  if (answers['qacordo'] === 'Sim') answers['_acordo_pts'] = 20;
+  else if (answers['qacordo'] === 'Não') answers['_acordo_pts'] = 0;
+  else if (answers['qacordo'] === 'Não tenho sócios') answers['_acordo_pts'] = 0;
+  if (answers['qmkt1'] === 'Não fazemos marketing') answers['qmkt2'] = 'Não aplicável';
+}
+
+// ── HANDLERS ───────────────────────────────────────────
+function handleTipo() {
+  const isMei = document.getElementById('q02a').checked;
+  const ov = document.getElementById('q03-overlay');
+  const op = document.getElementById('q03-options');
+  if (isMei) { ov.style.display = 'block'; op.style.display = 'none'; answers['q03'] = 'SIMEI (MEI)'; document.querySelectorAll('input[name="q03"]').forEach(r => r.checked = false); }
+  else        { ov.style.display = 'none';  op.style.display = 'grid'; answers['q03'] = ''; }
+  const ag = document.getElementById('qacordo-group');
+  if (ag) ag.style.display = isMei ? 'none' : 'block';
+}
+
+function handleMarketing() {
+  const val = document.querySelector('input[name="qmkt1"]:checked')?.value || '';
+  const grp = document.getElementById('qmkt2-group');
+  if (!grp) return;
+  const nao = val === 'Não fazemos marketing';
+  grp.style.opacity = nao ? '0.3' : '1';
+  grp.style.pointerEvents = nao ? 'none' : 'auto';
+  if (nao) document.querySelectorAll('input[name="qmkt2"]').forEach(r => r.checked = false);
+}
+
+function selScale(n, v, btn) {
+  scaleValues[n] = v;
+  btn.parentElement.querySelectorAll('.scale-btn').forEach((b, i) => b.classList.toggle('selected', i < v));
+}
+
+// ── SUBMIT ─────────────────────────────────────────────
+async function submitDiag() {
+  if (!validarSlide(5)) return;
+  coletarSlide(5);
+  answers.q27 = scaleValues['q27'] || 3;
+  showScreen('screen-loading');
+  await runLoading();
+  await generateReport();
+}
+
+async function runLoading() {
+  const steps = ['Processando suas respostas...','Analisando saúde financeira...','Avaliando estrutura fiscal e tributária...','Mapeando riscos operacionais...','Consolidando diagnóstico...','Preparando relatório personalizado...'];
+  const bar = document.getElementById('loadBar'), st = document.getElementById('loadStatus');
+  for (let i = 0; i < steps.length; i++) {
+    st.textContent = steps[i];
+    bar.style.width = ((i + 1) / steps.length * 85) + '%';
+    await sleep(900);
+  }
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ── API ─────────────────────────────────────────────────
+async function generateReport() {
+  const prompt = buildPrompt();
+  let data = null;
+  try {
+    // Garantir que o fetchBar não trave
+    if (typeof fetch === 'undefined') { renderResult(buildFallback()); return; }
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 3000,
+        system: `Você é o analista-consultor sênior da A7 Gestão e Consultoria. Seu trabalho é produzir um diagnóstico empresarial de médio porte — profundo o suficiente para gerar valor real, acessível o suficiente para que um pequeno ou médio empresário entenda e aja.
+
+TOM E ESTILO OBRIGATÓRIOS:
+- Linguagem direta, firme e respeitosa. Fale como um consultor experiente que respeita o empresário mas não tem medo de dizer a verdade.
+- Use frases curtas e impactantes. Evite jargão técnico excessivo — quando usar um termo técnico, explique em seguida com uma analogia simples.
+- Alterne entre análise e provocação: após cada diagnóstico, faça uma pergunta ou afirmação que leve o empresário à reflexão.
+- Nos findings e sugestões, use elementos de copy: urgência real, consequência concreta, próximo passo claro.
+- O objetivo final é que o empresário termine a leitura pensando: "Preciso de ajuda profissional agora."
+- NÃO seja genérico. Cada análise deve ser baseada especificamente no que foi declarado.
+
+ESTRUTURA DA ANÁLISE (aplique em ordem):
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BLOCO 1 — SAÚDE FINANCEIRA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Analise cada resposta financeira com profundidade real:
+
+FLUXO DE CAIXA: Se não tem controle preciso — "Você está dirigindo no escuro. Sem saber o que entra e sai, qualquer imprevisto pode virar uma crise." Estime o risco de insolvência em 30-90 dias baseado no perfil declarado.
+
+EBITDA IMPLÍCITO: Com base no faturamento e setor, estime a faixa de EBITDA. Exemplo: "Para empresas de serviços profissionais com seu faturamento, o EBITDA saudável fica entre 15-30%. Isso significa que você deveria estar gerando entre R$X e R$Y de resultado operacional por mês — você sabe se está dentro dessa faixa?"
+
+DÍVIDAS: Se tem dívidas pesando no fluxo — calcule a alavancagem implícita (Dívida/EBITDA). Se está renegociando — "Renegociação ativa é um sinal de alerta grave. Significa que o caixa já não aguenta o ritmo das obrigações."
+
+RESERVA: Se não tem reserva — "Você está a uma crise de distância do colapso. Sem reserva, uma nota fiscal atrasada, uma máquina quebrada ou um cliente inadimplente pode travar sua operação inteira."
+
+DRE: Se não acompanha — "Sem DRE mensal, você gerencia o negócio pelo extrato bancário. É como tentar emagrecer sem nunca subir na balança."
+
+SUGESTÃO PARA CADA ITEM: Dê uma ação simples, prática e imediata. Exemplo: "Comece hoje: separe 30 minutos toda segunda-feira para lançar entradas e saídas da semana anterior em uma planilha simples."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BLOCO 2 — FISCAL E TRIBUTÁRIO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ENQUADRAMENTO: Calcule o custo tributário estimado como % do faturamento no regime atual. Compare com alternativas. "No Simples Nacional com sua faixa de faturamento, você paga entre X-Y% de tributos. No Lucro Presumido, poderia pagar Z%. Isso pode significar uma diferença de R$X mil por ano — dinheiro que fica no seu bolso ou volta para o negócio."
+
+PLANEJAMENTO TRIBUTÁRIO: Se nunca fez — "A maioria dos empresários paga mais imposto do que deve. Não por desonestidade — por falta de planejamento. Um contador estratégico pode reduzir sua carga tributária legalmente em 15-30% sem qualquer risco."
+
+RELAÇÃO COM CONTADOR: Se só cumpre obrigações — "Seu contador resolve o passado (entrega declarações). Você precisa de alguém que trabalhe o futuro (planejamento). São papéis diferentes."
+
+REFORMA TRIBUTÁRIA 2027 — OBRIGATÓRIO SE VENDE PARA EMPRESA (B2B):
+Se o cliente declarou que vende para outras empresas, analise com profundidade:
+"A Reforma Tributária (CBS/IBS/IS) entra em vigor gradualmente a partir de 2027 e vai mudar radicalmente as regras do jogo para empresas B2B. O que muda para você especificamente:
+
+1. CRÉDITO DE IMPOSTO: No modelo atual, seus clientes empresariais podem ou não se creditar do imposto que você paga. Com o IBS, o crédito será pleno e automático — o que pode tornar sua oferta mais ou menos competitiva dependendo do seu enquadramento.
+
+2. PRECIFICAÇÃO: Se você está no Simples Nacional e vende para empresas do Lucro Real, seus clientes não se creditam dos seus tributos hoje. Com a reforma, essa vantagem do Simples pode virar desvantagem competitiva — suas vendas B2B podem encarecer na percepção do cliente.
+
+3. FLUXO DE CAIXA: O novo sistema prevê pagamento de tributos no momento da transação, não do recebimento. Para quem vende a prazo, isso pode criar um descasamento de caixa significativo — você paga imposto antes de receber.
+
+Ação imediata: faça uma simulação com seu contador de como a reforma impacta sua precificação e fluxo de caixa até 2027. Quem se preparar antes sai na frente."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BLOCO 3 — OPERAÇÃO E GOVERNANÇA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+KEY PERSON RISK: Se o negócio trava sem o sócio — "Você não tem uma empresa. Você tem um emprego disfarçado de empresa. Se você parar, ela para. Isso significa que seu negócio vale zero no mercado — ninguém compra uma empresa que depende de uma pessoa."
+Estime o % de receita em risco e as operações críticas que travariam.
+
+PROCESSOS: Se não documentados — "Todo processo que existe só na sua cabeça é um risco. É um colaborador que não pode ser treinado, uma tarefa que não pode ser delegada, um problema que vai se repetir para sempre."
+Score de maturidade de processos (1-5 com justificativa).
+
+EQUIPE: Se funções não definidas — "Quando todo mundo faz de tudo, ninguém é responsável por nada. E quando ninguém é responsável, os problemas ficam sem dono."
+
+SISTEMA DE GESTÃO: Se planilhas ou sem sistema — "Planilha é melhor que nada. Mas é como usar bússola numa era de GPS — funciona, mas te faz perder tempo e tomar decisões com informações defasadas."
+
+Score de Governança (0-100): calcule com base em separação PF/PJ, acordo de sócios, DRE, processos documentados, sistema de gestão.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BLOCO 4 — VENDAS, MARKETING E CRESCIMENTO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ESTRATÉGIA COMERCIAL: Se depende de indicações — "Indicação é o melhor canal de vendas. Mas quando é o único, você terceirizou seu crescimento para seus clientes atuais. Seu faturamento tem um teto invisível: a rede de pessoas que te conhecem."
+
+CAC vs LTV: Se não sabe o CAC — "Você investe em vendas sem saber o retorno. É como colocar dinheiro numa máquina sem saber se ela está gerando lucro ou prejuízo."
+Estime o CAC implícito com base no canal declarado.
+
+PRECIFICAÇÃO: Se baseada em feeling ou mercado — "Preço baseado em feeling é preço que ora sobra, ora falta. Sem método, você provavelmente está ou deixando dinheiro na mesa (cobrando pouco) ou perdendo negócios (cobrando mais que o valor percebido pelo cliente)."
+
+MARKETING: Analise cada resposta com sugestão prática:
+- Não faz marketing: "Você está esperando que os clientes te encontrem por acaso. No mercado atual, invisibilidade é escolha — e uma escolha cara."
+- Só redes sociais esporádicas: "Presença inconsistente é pior que ausência. Passa a imagem de empresa que pode não estar mais ativa."
+- Estruturado: "Ótimo ponto de partida. A pergunta agora é: você sabe exatamente qual canal traz mais resultado pelo menor custo?"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BLOCO 5 — ESTRATÉGIA E VISÃO DE FUTURO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PLANEJAMENTO: Se sem planejamento formal — "Empresa sem planejamento não está indo em alguma direção — está sendo levada pela corrente. O que acontece quando a corrente muda?"
+
+CENÁRIOS PARA 12 MESES (apresente os 3):
+OTIMISTA — se executar as principais recomendações deste diagnóstico
+BASE — tendência atual projetada com os dados declarados
+PESSIMISTA — se mantiver o status quo e enfrentar 1-2 adversidades típicas do setor
+
+MOAT: Avalie se a empresa tem vantagem competitiva sustentável ou é uma commodity. Se commodity: "Se seu produto ou serviço pode ser substituído pelo concorrente sem custo para o cliente, você compete por preço. E competir por preço é uma corrida para o fundo do poço."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CALL TO ACTION — OBRIGATÓRIO NO FINAL DAS SUGESTÕES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+A última sugestão SEMPRE deve ser sobre a Reunião Estratégica com a A7:
+{
+  "area": "Próximo Passo",
+  "prioridade": "IMEDIATA",
+  "titulo": "Sessão de Priorização Estratégica com a A7",
+  "acao": "Este diagnóstico revelou pontos críticos que precisam de ação agora. Na Sessão de Priorização A7, apresentamos seu diagnóstico ao vivo, identificamos as 3 alavancas de maior impacto para o seu negócio e montamos um plano de ação personalizado. Em 60 minutos, você sai sabendo exatamente o que fazer primeiro — e com quem contar para fazer acontecer.",
+  "impacto": "Empresas que atuam com consultoria especializada crescem em média 2-3x mais rápido e cometem menos erros custosos. O custo de não agir é sempre maior que o custo de agir bem."
+}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FORMATO DE SAÍDA — JSON ESTRITO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Retorne APENAS JSON válido, sem markdown, sem backticks:
+
+{
+  "score": <0-100>,
+  "classification": "<Crítico|Em risco|Estável|Sólido|Excelente>",
+  "summary": "<3 frases de impacto: (1) diagnóstico direto do momento atual da empresa, (2) o risco mais urgente com consequência real e concreta, (3) a maior oportunidade não explorada — tudo baseado nas respostas específicas>",
+  "dimensions": [
+    {"name": "Saúde Financeira", "score": <0-100>, "status": "<critical|alert|ok|strong>"},
+    {"name": "Fiscal e Tributário", "score": <0-100>, "status": "<critical|alert|ok|strong>"},
+    {"name": "Operação e Governança", "score": <0-100>, "status": "<critical|alert|ok|strong>"},
+    {"name": "Vendas e Marketing", "score": <0-100>, "status": "<critical|alert|ok|strong>"},
+    {"name": "Estratégia e Crescimento", "score": <0-100>, "status": "<critical|alert|ok|strong>"},
+    {"name": "Maturidade de Gestão", "score": <0-100>, "status": "<critical|alert|ok|strong>"}
+  ],
+  "narrative": "<SAÚDE FINANCEIRA E FISCAL\n\nParágrafo 1: Análise do fluxo de caixa com estimativa de EBITDA implícito (ex: para serviços com seu faturamento, o EBITDA saudável seria de R$X-Y). Análise do nível de endividamento com cálculo de alavancagem. Risco de insolvência classificado. Se sem DRE: quantifique a cegueira financeira.\n\nParágrafo 2: Custo tributário estimado como % do faturamento. Economia potencial com reposicionamento (em % e em reais aproximados). SE VENDE PARA EMPRESAS: análise detalhada do impacto da Reforma Tributária 2027 — crédito de IBS, precificação B2B e descasamento de caixa.\n\nOPERAÇÃO E COMERCIAL\n\nParágrafo 3: Key person risk com % estimado de receita em risco. Score de maturidade de processos (1-5) com justificativa. Score de governança (0-100). Gargalo principal que impede a escala.\n\nParágrafo 4: Análise da estratégia comercial com teto de crescimento estimado. CAC implícito vs LTV estimado. Posicionamento de preço e risco de commoditização. Eficiência do marketing.\n\nESTRATÉGIA E FUTURO\n\nParágrafo 5: Os 3 cenários para 12 meses (otimista/base/pessimista) com projeções concretas. Moat ou commodity? Principal risco que pode destruir valor. Frase de fechamento que leve à reflexão e à ação.>",
+  "sugestoes": [
+    {
+      "area": "<área>",
+      "prioridade": "<IMEDIATA|CURTO PRAZO|MÉDIO PRAZO>",
+      "titulo": "<ação objetiva>",
+      "acao": "<3 frases: o que fazer exatamente, como fazer na prática, resultado esperado com métrica>",
+      "impacto": "<impacto quantificado em % ou R$ aproximado baseado no faturamento declarado>"
+    }
+  ],
+  "findings": [
+    {
+      "type": "<critical|warning|opportunity>",
+      "title": "<título direto e impactante>",
+      "text": "<3 frases: (1) o problema específico identificado nas respostas, (2) consequência concreta se não tratado, (3) urgência + próximo passo imediato>"
+    }
+  ]
+}
+
+RUBRICAS DE PONTUAÇÃO:
+Financeiro(28%): fluxo preciso=30,aprox=15,sem=0|dívida:limpa=30,controlada=20,pesando=5,reneg=0|sep.PF:total=20,parcial=10,misto=0|reserva:3m+=10,peq=5,nenhuma=0|DRE:mensal=10,às vezes=5,não=0.
+Fiscal(22%): em dia=35,pendências=15,débitos=0,nsei=5|planej:sim=30,nunca=0,nsabe=0|sem fisc=20,com=0,nsei=10|contador:estratégico=10,obrig=5,ruim=0,sem=0|reforma:entende=5,ouviu=2,não=0.
+Operação(18%): sem mim=35,parcial=20,trava=0|proc:doc=25,parcial=12,não=0|sistema:ERP=20,planilha=10,manual=3,nenhum=0|funções:def=15,parcial=7,não=0.
+Vendas(16%): crescendo=35,estável=20,oscilando=8,caindo=0|estratégia:definida=20,mista=12,indicações=5,sem=0|precif:estruturada=25,mercado=15,feeling=5|CAC:sabe=20,estima=10,não=0|mkt:estruturado=15,ações=8,redes=4,nfaz=0|mede:métricas=10,informal=4,não=0.
+Estratégia(10%):formal=70,informal=35,sem=0.
+Gestão(6%):escala 1-5=0/25/50/75/100. Acordo sócios Sim=bônus 8pts.
+Status:critical<40,alert 40-59,ok 60-74,strong 75+.
+Findings: 3-4 críticos/alertas + 2-3 oportunidades. TODOS específicos. ZERO genérico.
+Sugestões: 5 técnicas + 1 CTA A7 = 6 total.`,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    console.log('[A7] API respondeu:', resp.status);
+    const json = await resp.json();
+    console.log('[A7] JSON recebido:', JSON.stringify(json).substring(0, 200));
+    let txt = (json.content?.[0]?.text || '').replace(/```json|```/g, '').trim();
+    data = JSON.parse(txt);
+  } catch(e) {
+    const msg = e && e.message ? e.message : String(e);
+    console.error('[A7 ERRO]', msg);
+    // Mostrar alerta visual para debug
+    const dbg = document.createElement('div');
+    dbg.style.cssText = 'position:fixed;top:10px;right:10px;background:#e05555;color:white;padding:10px 16px;border-radius:6px;font-size:12px;z-index:9999;max-width:400px;font-family:monospace';
+    dbg.textContent = '[A7 DEBUG] Erro: ' + msg + ' — usando análise local (fallback)';
+    document.body.appendChild(dbg);
+    setTimeout(() => dbg.remove(), 8000);
+    data = buildFallback();
+  }
+  document.getElementById('loadBar').style.width = '100%';
+  await sleep(400);
+  renderResult(data);
+}
+
+function buildPrompt() {
+  const a = answers;
+  return `=== DIAGNÓSTICO EMPRESARIAL A7 — RESPOSTAS COMPLETAS DO CLIENTE ===
+
+IDENTIFICAÇÃO DA EMPRESA:
+- Nome: ${a.q01||'Não informado'}
+- Setor de atuação: ${a.qsetor||'Não informado'}
+- Tipo jurídico: ${a.q02||'Não informado'}
+- Regime tributário: ${a.q03||'Não informado'}
+- Faturamento médio mensal: ${a.q04||'Não informado'}
+- Tempo de operação: ${a.q05||'Não informado'}
+- Acordo de sócios: ${a.qacordo||'Não aplicável / não informado'}
+
+SAÚDE FINANCEIRA:
+- Controle de fluxo de caixa: ${a.q06||'Não respondido'}
+- Situação das dívidas: ${a.q07||'Não respondido'}
+- Separação finanças pessoais x empresa: ${a.q08||'Não respondido'}
+- Reserva financeira para imprevistos: ${a.q09||'Não respondido'}
+- Acompanhamento de DRE/relatório gerencial: ${a.q10||'Não respondido'}
+
+FISCAL E TRIBUTÁRIO:
+- Situação fiscal (impostos em dia?): ${a.q11||'Não respondido'}
+- Planejamento tributário: ${a.q12||'Não respondido'}
+- Fiscalização ou notificação em andamento: ${a.q13||'Não respondido'}
+- Relação com o contador: ${a.q14||'Não respondido'}
+- Para quem vende (mercado): ${a.q15mercado||'Não respondido'}
+- Tipo de atividade (produto/serviço): ${a.q16atividade||'Não respondido'}
+- Conhecimento sobre a Reforma Tributária 2027: ${a.q17reforma||'Não respondido'}
+
+OPERAÇÃO E PESSOAS:
+- Tamanho da equipe: ${a.q15||'Não respondido'}
+- Definição de funções e responsabilidades: ${a.q16||'Não respondido'}
+- Dependência do sócio para operação: ${a.q17||'Não respondido'}
+- Sistema de gestão utilizado: ${a.q18||'Não respondido'}
+- Processos documentados: ${a.q19||'Não respondido'}
+
+VENDAS E MERCADO:
+- Estratégia comercial: ${a.q20||'Não respondido'}
+- Conhecimento do CAC (custo de aquisição de cliente): ${a.q21||'Não respondido'}
+- Metodologia de precificação: ${a.q22||'Não respondido'}
+- Evolução do faturamento nos últimos 12 meses: ${a.q23||'Não respondido'}
+
+MARKETING:
+- Como é o marketing hoje: ${a.qmkt1||'Não respondido'}
+- Como mede resultado do marketing: ${a.qmkt2||'Não respondido'}
+
+ESTRATÉGIA E VISÃO:
+- Planejamento estratégico com metas: ${a.q24||'Não respondido'}
+- Principal desafio da empresa hoje: ${a.q25||'Não respondido'}
+- Objetivo nos próximos 12 meses: ${a.q26||'Não informado'}
+- Domínio dos números do negócio (escala 1-5): ${a.q27||3}/5
+
+=== INSTRUÇÕES PARA A ANÁLISE ===
+Analise CADA resposta acima de forma específica. Não seja genérico.
+Use os valores de faturamento declarados para calcular estimativas reais (EBITDA, carga tributária, impacto da Reforma).
+Se vende para empresas (B2B), inclua obrigatoriamente a análise do impacto da Reforma Tributária 2027.
+Gere os 3 cenários (otimista/base/pessimista) para 12 meses.
+A última sugestão SEMPRE deve ser a Sessão Estratégica com a A7.`;
+}
+
+function buildFallback() {
+  const a = answers; let fin=50,fis=50,op=50,vnd=50,str=50;
+  if(a.q06==='Sim, tenho controle preciso')fin+=20;else if(a.q06==='Não tenho controle')fin-=20;
+  if(a.q07==='Não possui dívidas')fin+=10;else if(a.q07==='Dívidas comprometendo fluxo')fin-=20;
+  if(a.q08==='Totalmente separadas')fin+=15;else if(a.q08==='Misturadas')fin-=15;
+  if(a.q09==='Sem reserva')fin-=15;else if(a.q09==='Reserva de 3+ meses')fin+=10;
+  if(a.q11==='Em dia')fis+=20;else if(a.q11==='Débitos significativos')fis-=25;
+  if(a.q12==='Sim, já fez planejamento')fis+=15;else if(a.q12==='Nunca fez')fis-=10;
+  if(a.q17==='Trava sem mim')op-=20;else if(a.q17==='Funciona sem mim')op+=20;
+  if(a.q18==='Sem controle')op-=20;else if(a.q18==='Sim, ERP completo')op+=20;
+  if(a.q20==='Só indicações')vnd-=15;else if(a.q20==='Estratégia comercial definida')vnd+=20;
+  if(a.q23==='Caindo')vnd-=25;else if(a.q23==='Crescendo')vnd+=20;
+  if(a.qmkt1==='Marketing estruturado com estratégia definida')vnd+=15;else if(a.qmkt1==='Não fazemos marketing')vnd-=10;
+  if(a.q24==='Sem planejamento')str-=20;else if(a.q24==='Sim, planejamento formal')str+=20;
+  [fin,fis,op,vnd,str]=[fin,fis,op,vnd,str].map(s=>Math.max(10,Math.min(100,s)));
+  const ov=Math.round([fin,fis,op,vnd,str].reduce((a,b)=>a+b,0)/5);
+  const gs=s=>s<40?'critical':s<65?'alert':s<80?'ok':'strong';
+  const cl=ov<40?'Crítico':ov<55?'Em risco':ov<70?'Estável':ov<85?'Sólido':'Excelente';
+  return {score:ov,classification:cl,summary:'O diagnóstico identificou pontos relevantes de atenção em sua empresa.',
+    dimensions:[{name:'Saúde Financeira',score:fin,status:gs(fin)},{name:'Fiscal e Tributário',score:fis,status:gs(fis)},{name:'Operação',score:op,status:gs(op)},{name:'Vendas e Marketing',score:vnd,status:gs(vnd)},{name:'Estratégia',score:str,status:gs(str)},{name:'Gestão Geral',score:Math.round((op+str)/2),status:gs(Math.round((op+str)/2))}],
+    narrative:'As áreas financeira e fiscal merecem atenção imediata, especialmente controle de fluxo de caixa e cumprimento das obrigações tributárias.\n\nNo aspecto operacional, a dependência do gestor e a ausência de processos documentados limitam o crescimento sustentável.\n\nNo lado comercial e estratégico, há espaço para estruturar melhor as vendas e o marketing, com métricas claras de resultado.',
+    sugestoes:[{area:'Financeiro',titulo:'Implantar fluxo de caixa semanal',acao:'Crie um controle semanal de entradas e saídas e uma DRE gerencial mensal para decisões baseadas em dados reais.'},{area:'Fiscal',titulo:'Revisar enquadramento tributário',acao:'Analise com seu contador se o regime atual é o mais vantajoso. Um planejamento tributário pode reduzir a carga em 15-30%.'},{area:'Operação',titulo:'Documentar os 3 processos críticos',acao:'Identifique os processos que só você sabe fazer e documente-os. Nomeie um responsável para cada um.'},{area:'Vendas',titulo:'Calcular e acompanhar o CAC',acao:'Determine quanto custa adquirir um cliente e monitore mensalmente. Isso direciona onde investir em marketing.'},{area:'Estratégia',titulo:'Estabelecer metas anuais documentadas',acao:'Defina 3-5 metas claras para os próximos 12 meses com métricas e responsáveis. Revise mensalmente.'}],
+    findings:[{type:'critical',title:'Fluxo de caixa sem controle',text:'Sem previsibilidade financeira, a empresa reage em vez de antecipar problemas.'},{type:'warning',title:'Alta dependência do gestor',text:'Se você para, a empresa para. Risco operacional e limitador direto de crescimento.'},{type:'opportunity',title:'Planejamento tributário inexplorado',text:'A maioria das PMEs paga mais imposto do que deveria. Um planejamento bem feito reduz 15-30% da carga.'}]};
+}
+
+// ── RENDER RESULTADO ────────────────────────────────────
+function renderResult(data) {
+  if (!data || typeof data !== 'object') { data = buildFallback(); }
+  showScreen('screen-result');
+  const hoje = new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+  document.getElementById('rCompany').textContent = (answers.q01||'SUA EMPRESA').toUpperCase();
+  document.getElementById('rData').textContent = `Diagnóstico gerado em ${hoje}${answers.qsetor ? ' · ' + answers.qsetor : ''}`;
+
+  // Ring
+  const circ = 2 * Math.PI * 80;
+  const off = circ - (data.score / 100) * circ;
+  const ring = document.getElementById('rRing');
+  ring.style.stroke = data.score < 40 ? '#E05555' : data.score < 65 ? '#D4924A' : data.score < 80 ? '#4DC98A' : '#C9A84C';
+  setTimeout(() => { ring.style.strokeDashoffset = off; animNum('rScore', 0, data.score, 2000); }, 300);
+  document.getElementById('rClassif').textContent = data.classification;
+  document.getElementById('rSummary').textContent = data.summary;
+
+  // Dimensões
+  const grid = document.getElementById('rDims'); grid.innerHTML = '';
+  data.dimensions.forEach(d => {
+    const lbl = {critical:'Crítico',alert:'Atenção',ok:'Estável',strong:'Sólido'}[d.status];
+    grid.innerHTML += `<div class="dim-card"><div class="dim-name">${d.name}</div><div class="dim-row"><span class="dim-score">${d.score}</span><span class="dim-badge b-${d.status}">${lbl}</span></div><div class="dim-bar"><div class="dim-bar-fill bar-${d.status}" id="dbar${d.name.replace(/\s/g,'')}"></div></div></div>`;
+  });
+  setTimeout(() => { data.dimensions.forEach(d => { const b=document.getElementById('dbar'+d.name.replace(/\s/g,'')); if(b)b.style.width=d.score+'%'; }); }, 400);
+
+  // Narrativa
+  document.getElementById('rNarrative').innerHTML = data.narrative.split('\n').filter(p=>p.trim()).map(p=>`<p>${p}</p>`).join('');
+
+  // Sugestões por área
+  const sl = document.getElementById('rSugestoes');
+  if (sl && data.sugestoes) {
+    sl.innerHTML = data.sugestoes.map(function(s) {
+      var pc = s.prioridade === 'IMEDIATA' ? 'var(--danger)' : s.prioridade === 'CURTO PRAZO' ? 'var(--warn)' : 'var(--success)';
+      var priEl = s.prioridade ? '<div style="font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:' + pc + ';text-align:center">' + s.prioridade + '</div>' : '';
+      var impEl = s.impacto ? '<div style="margin-top:5px;font-size:11px;color:rgba(244,241,235,0.4);font-style:italic">' + s.impacto + '</div>' : '';
+      return '<div class="sug-item">'
+        + '<div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">'
+        + '<div class="sug-area">' + (s.area||'') + '</div>'
+        + priEl
+        + '</div>'
+        + '<div class="sug-text">'
+        + '<strong>' + (s.titulo||'') + '</strong>'
+        + '<span style="display:block;margin-top:3px">' + (s.acao||'') + '</span>'
+        + impEl
+        + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  // Findings
+  const fl = document.getElementById('rFindings'); fl.innerHTML = '';
+  data.findings.forEach(function(f) {
+    var ico = f.type==='critical' ? '🔴' : f.type==='warning' ? '⚠️' : '✅';
+    fl.innerHTML += '<div class="finding-item">'
+      + '<span class="finding-ico">' + ico + '</span>'
+      + '<div class="finding-text"><strong>' + (f.title||'') + '</strong>'
+      + '<span style="display:block;margin-top:3px">' + (f.text||'') + '</span></div>'
+      + '</div>';
+  });}
+
+function animNum(id, from, to, dur) {
+  const el = document.getElementById(id), st = performance.now();
+  function upd(now) { const p=Math.min((now-st)/dur,1),e=1-Math.pow(1-p,3); el.textContent=Math.round(from+(to-from)*e); if(p<1)requestAnimationFrame(upd); }
+  requestAnimationFrame(upd);
+}
+
+// ── GERAR PDF ────────────────────────────────────────────
+function gerarPDF() {
+  const emp  = (answers.q01||'Empresa').toUpperCase();
+  const data = document.getElementById('rData')?.textContent||'';
+  const sc   = document.getElementById('rScore')?.textContent||'0';
+  const cl   = document.getElementById('rClassif')?.textContent||'';
+  const sm   = document.getElementById('rSummary')?.textContent||'';
+  const nar  = document.getElementById('rNarrative')?.innerText||'';
+  let dimsH='', findH='', sugH='';
+  document.querySelectorAll('#rDims .dim-card').forEach(c => {
+    const nm=c.querySelector('.dim-name')?.textContent||'';
+    const s=c.querySelector('.dim-score')?.textContent||'';
+    const b=c.querySelector('.dim-badge')?.textContent||'';
+    dimsH+=`<div style="background:#1C1C1F;border:1px solid rgba(201,168,76,0.15);border-radius:8px;padding:14px 18px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:12px;color:rgba(244,241,235,0.5);text-transform:uppercase;letter-spacing:1.5px">${nm}</span><div style="display:flex;align-items:center;gap:12px"><span style="font-size:24px;font-weight:800;color:#F4F1EB">${s}</span><span style="font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px;background:rgba(201,168,76,0.12);color:#C9A84C;text-transform:uppercase;letter-spacing:1px">${b}</span></div></div>`;
+  });
+  document.querySelectorAll('#rFindings .finding-item').forEach(f => {
+    const ic=f.querySelector('.finding-ico')?.textContent||'';
+    const ti=f.querySelector('.finding-text strong')?.textContent||'';
+    const tx=(f.querySelector('.finding-text')?.textContent||'').replace(ti,'').trim();
+    findH+=`<div style="display:flex;gap:12px;padding:14px 18px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);margin-bottom:8px"><span style="font-size:16px;flex-shrink:0">${ic}</span><div><strong style="display:block;color:#F4F1EB;margin-bottom:3px;font-size:13px">${ti}</strong><span style="color:rgba(244,241,235,0.6);font-size:12.5px">${tx}</span></div></div>`;
+  });
+  document.querySelectorAll('#rSugestoes .sug-item').forEach(s => {
+    const ar=s.querySelector('.sug-area')?.textContent||'';
+    const ti=s.querySelector('.sug-text strong')?.textContent||'';
+    const ac=(s.querySelector('.sug-text')?.textContent||'').replace(ti,'').trim();
+    sugH+=`<div style="display:flex;gap:12px;padding:14px 18px;border-radius:6px;background:rgba(201,168,76,0.04);border-left:2px solid #C9A84C;border-top:1px solid rgba(201,168,76,0.12);border-right:1px solid rgba(201,168,76,0.12);border-bottom:1px solid rgba(201,168,76,0.12);margin-bottom:10px"><span style="background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.25);border-radius:4px;padding:3px 9px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#C9A84C;white-space:nowrap;flex-shrink:0;margin-top:2px">${ar}</span><div><div style="font-size:13px;font-weight:600;color:#F4F1EB;margin-bottom:3px">${ti}</div><div style="font-size:12.5px;color:rgba(244,241,235,0.6)">${ac}</div></div></div>`;
+  });
+
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Diagnóstico A7 — ${emp}</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#0A0A0B;color:#F4F1EB;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{body{background:#0A0A0B!important}.noprint{display:none}@page{margin:12mm}}
+.syne{font-family:'Syne',sans-serif}
+</style></head><body>
+<div style="background:linear-gradient(135deg,#111113,#0A0A0B);border-bottom:1px solid rgba(201,168,76,0.2);padding:36px 44px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px">
+  <div style="display:flex;align-items:center;gap:18px">
+    <svg width="50" height="50" viewBox="0 0 120 120" fill="none"></svg>
+    <div><div class="syne" style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#C9A84C;font-weight:600;margin-bottom:4px">Diagnóstico Empresarial</div><div class="syne" style="font-size:22px;font-weight:800;color:#F4F1EB">${emp}</div><div style="font-size:12px;color:rgba(244,241,235,0.4);margin-top:2px">${data}</div></div>
+  </div>
+  <div style="text-align:center;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:8px;padding:18px 26px">
+    <div class="syne" style="font-size:50px;font-weight:900;color:#C9A84C;line-height:1">${sc}</div>
+    <div style="font-size:10px;color:rgba(244,241,235,0.5);letter-spacing:2px;text-transform:uppercase;margin-top:4px">/100 · ${cl}</div>
+  </div>
+</div>
+<div style="padding:36px 44px">
+  <div style="background:rgba(201,168,76,0.04);border:1px solid rgba(201,168,76,0.15);border-left:2px solid #C9A84C;border-radius:6px;padding:18px 22px;margin-bottom:32px"><p style="font-size:14.5px;color:rgba(244,241,235,0.85);line-height:1.7">${sm}</p></div>
+  <div class="syne" style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#C9A84C;margin-bottom:16px;font-weight:600">DIAGNÓSTICO POR ÁREA</div>
+  ${dimsH}
+  <div class="syne" style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#C9A84C;margin:28px 0 16px;font-weight:600">ANÁLISE COMPLETA</div>
+  <div style="background:#111113;border:1px solid rgba(201,168,76,0.12);border-left:2px solid #C9A84C;border-radius:6px;padding:22px 26px;margin-bottom:28px"><p style="font-size:13.5px;color:rgba(244,241,235,0.82);line-height:1.85;white-space:pre-line">${nar}</p></div>
+  <div class="syne" style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#C9A84C;margin-bottom:16px;font-weight:600">PONTOS CRÍTICOS</div>
+  ${findH}
+  <div class="syne" style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#C9A84C;margin:28px 0 16px;font-weight:600">RECOMENDAÇÕES POR ÁREA</div>
+  ${sugH}
+  <div style="border-top:1px solid rgba(255,255,255,0.06);margin-top:36px;padding-top:20px;text-align:center">
+    <p style="font-size:11px;color:rgba(244,241,235,0.3)">© A7 Gestão e Consultoria Empresarial · Diagnóstico confidencial · Palhoça/SC · (48) 99940-0157</p>
+  </div>
+</div>
+<div class="noprint" style="background:#0A0A0B;padding:20px 44px;border-top:1px solid rgba(255,255,255,0.06);text-align:center">
+  <button onclick="window.print()" style="background:linear-gradient(135deg,#C9A84C,#E8C96A);color:#0A0A0B;border:none;padding:14px 36px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;border-radius:4px;cursor:pointer">Imprimir / Salvar como PDF</button>
+</div>
+</body></html>`);
+  w.document.close();
+  setTimeout(() => w.print(), 900);
+}
+</script>
+</body>
+</html>
